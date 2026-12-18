@@ -1,4 +1,5 @@
 export type MovieStatus = 'upcoming' | 'now_showing' | 'closed';
+export type CrawlSourceId = 'kkphim' | 'ophim' | 'tmdb';
 
 export interface CastMember {
   actor_id?: string;
@@ -24,6 +25,8 @@ export interface MovieCreate {
   cast_members?: CastMember[];
 }
 
+export interface MovieUpdate extends Partial<MovieCreate> {}
+
 export interface Actor {
   id: string;
   name: string;
@@ -39,6 +42,7 @@ export interface MovieActorResponse {
 
 export interface Movie {
   id: string;
+  slug?: string;
   title: string;
   synopsis: string;
   description?: string;
@@ -52,9 +56,8 @@ export interface Movie {
   background_url?: string;
   director?: string;
   status: MovieStatus;
-  created_at: string;
-  updated_at: string;
-  // API trả về actor_associations, alias là cast
+  created_at?: string;
+  updated_at?: string;
   cast?: MovieActorResponse[];
   actor_associations?: MovieActorResponse[];
 }
@@ -74,35 +77,75 @@ export interface MovieFilters {
   size?: number;
 }
 
+export interface CrawlCategoryOption {
+  value: string;
+  label: string;
+}
+
+export interface CrawlSourceOption {
+  id: CrawlSourceId;
+  name: string;
+  requires_key: boolean;
+  categories: CrawlCategoryOption[];
+}
+
+export interface CrawlSourcesResponse {
+  tmdb_key_configured: boolean;
+  sources: CrawlSourceOption[];
+}
+
+export interface CrawlRequest {
+  source: CrawlSourceId;
+  category: string;
+  page: number;
+  limit: number;
+  keyword?: string;
+  target_status?: MovieStatus;
+  tmdb_api_key?: string;
+  custom_base_url?: string;
+}
+
+export interface CrawlResultResponse {
+  source: string;
+  created_count: number;
+  updated_count: number;
+  skipped_count: number;
+  movies: Movie[];
+  errors: string[];
+}
+
 export const RATING_OPTIONS = [
-  { value: 'G', label: 'G - General Audiences' },
-  { value: 'PG', label: 'PG - Parental Guidance' },
-  { value: 'PG-13', label: 'PG-13 - Parents Strongly Cautioned' },
-  { value: 'R', label: 'R - Restricted' },
-  { value: 'NC-17', label: 'NC-17 - Adults Only' },
+  { value: 'P', label: 'P - Mọi lứa tuổi' },
+  { value: 'T13', label: 'T13 - Từ 13 tuổi' },
+  { value: 'T16', label: 'T16 - Từ 16 tuổi' },
+  { value: 'T18', label: 'T18 - Từ 18 tuổi' },
+  { value: 'PG-13', label: 'PG-13' },
+  { value: 'R', label: 'R' },
 ];
 
-export const STATUS_OPTIONS = [
-  { value: 'upcoming', label: 'Upcoming' },
-  { value: 'now_showing', label: 'Now Showing' },
-  { value: 'closed', label: 'Closed' },
+export const STATUS_OPTIONS: { value: MovieStatus; label: string }[] = [
+  { value: 'now_showing', label: 'Đang chiếu (Now Showing)' },
+  { value: 'upcoming', label: 'Sắp chiếu (Upcoming)' },
+  { value: 'closed', label: 'Ngừng chiếu (Archived)' },
 ];
 
 export const GENRE_OPTIONS = [
+  'Hành Động',
+  'Phiêu Lưu',
+  'Hoạt Hình',
+  'Hài Hước',
+  'Tình Cảm',
+  'Kinh Dị',
+  'Viễn Tưởng',
+  'Tâm Lý',
+  'Hình Sự',
+  'Bí Ẩn',
+  'Gia Đình',
   'Action',
   'Adventure',
   'Animation',
   'Comedy',
-  'Crime',
-  'Documentary',
   'Drama',
-  'Fantasy',
   'Horror',
-  'Mystery',
-  'Romance',
   'Sci-Fi',
-  'Thriller',
-  'War',
-  'Western',
-  'Historical',
 ];

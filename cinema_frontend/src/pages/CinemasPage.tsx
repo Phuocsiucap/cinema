@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { 
   MapPin, 
@@ -35,100 +36,91 @@ interface GroupedShowtimes {
 
 export function CinemasPage() {
   const navigate = useNavigate();
-  const [cinemas, setCinemas] = useState<CinemaWithDetails[]>([]);
-  const [filteredCinemas, setFilteredCinemas] = useState<CinemaWithDetails[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
-  const [cities, setCities] = useState<string[]>([]);
 
   // Showtimes modal state
   const [selectedCinema, setSelectedCinema] = useState<CinemaWithDetails | null>(null);
-  const [showtimes, setShowtimes] = useState<Showtime[]>([]);
-  const [isLoadingShowtimes, setIsLoadingShowtimes] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>('');
 
   // Room seat modal state
   const [selectedRoom, setSelectedRoom] = useState<CinemaRoom | null>(null);
   const [roomModalCinema, setRoomModalCinema] = useState<CinemaWithDetails | null>(null);
 
-  useEffect(() => {
-    loadCinemas();
-  }, []);
-
-  useEffect(() => {
-    filterCinemas();
-  }, [searchQuery, selectedCity, cinemas]);
-
-  const loadCinemas = async () => {
-    setIsLoading(true);
-    try {
+  const { data: cinemasData, isLoading } = useQuery({
+    queryKey: ['cinemas'],
+    queryFn: async () => {
       const data = await cinemaService.getCinemas();
-      
-      // Transform data
       const transformedCinemas: CinemaWithDetails[] = data.map((cinema: Cinema) => ({
         ...cinema,
         rating: Math.random() * 1 + 4, // Random rating 4-5
         totalSeats: cinema.rooms?.reduce((sum: number, room: CinemaRoom) => sum + (room.seat_count || 0), 0) || 0,
       }));
-      
-      setCinemas(transformedCinemas);
-
-      // Extract unique cities
-      const uniqueCities = [...new Set(transformedCinemas.map((c: CinemaWithDetails) => c.city))].sort();
-      setCities(uniqueCities as string[]);
-    } catch (err) {
-      console.error('Failed to load cinemas:', err);
-    } finally {
-      setIsLoading(false);
+      return transformedCinemas;
     }
-  };
+  });
 
-  const filterCinemas = () => {
+  const cinemas = cinemasData || [];
+  
+  const cities = useMemo(() => {
+    return [...new Set(cinemas.map((c: CinemaWithDetails) => c.city))].sort() as string[];
+  }, [cinemas]);
+
+  const filteredCinemas = useMemo(() => {
     let filtered = cinemas;
 
     if (searchQuery) {
-      filtered = filtered.filter(c =>
-        c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        c.city.toLowerCase().includes(searchQuery.toLowerCase())
+      const q = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.city.toLowerCase().includes(q) ||
+          (c.address || '').toLowerCase().includes(q)
       );
     }
 
     if (selectedCity) {
-      filtered = filtered.filter(c => c.city === selectedCity);
+      filtered = filtered.filter((c) => c.city === selectedCity);
     }
 
-    setFilteredCinemas(filtered);
-  };
+    return filtered;
+  }, [cinemas, searchQuery, selectedCity]);
 
   // Load showtimes for a cinema
-  const handleViewShowtimes = async (cinema: CinemaWithDetails) => {
-    setSelectedCinema(cinema);
-    setIsLoadingShowtimes(true);
-    try {
-      const data = await showtimeService.getUpcomingShowtimesByCinema(cinema.id);
-      setShowtimes(data);
-      
-      // Set default selected date to today if available, otherwise first available date
+  const { data: showtimesData, isLoading: isLoadingShowtimes } = useQuery({
+    queryKey: ['showtimes', 'cinema', selectedCinema?.id],
+    queryFn: async () => {
+      const data = await showtimeService.getUpcomingShowtimesByCinema(selectedCinema!.id);
+      return data;
+    },
+    enabled: !!selectedCinema
+  });
+
+  const showtimes = showtimesData || [];
+
+  useEffect(() => {
+    if (showtimes.length > 0) {
       const today = new Date().toISOString().split('T')[0];
-      const availableDates = getAvailableDates(data);
+      const dates = showtimes
+        .map(st => new Date(st.start_time).toISOString().split('T')[0]);
+      const availableDates = [...new Set(dates)].sort();
+      
       if (availableDates.includes(today)) {
         setSelectedDate(today);
       } else if (availableDates.length > 0) {
         setSelectedDate(availableDates[0]);
       } else {
-        setSelectedDate(''); // No available dates
+        setSelectedDate('');
       }
-    } catch (err) {
-      console.error('Failed to load showtimes:', err);
-    } finally {
-      setIsLoadingShowtimes(false);
     }
+  }, [showtimes]);
+
+  const handleViewShowtimes = (cinema: CinemaWithDetails) => {
+    setSelectedCinema(cinema);
   };
 
   const closeModal = () => {
     setSelectedCinema(null);
-    setShowtimes([]);
     setSelectedDate('');
   };
 
@@ -250,7 +242,7 @@ export function CinemasPage() {
 
   return (
     <MainLayout>
-      <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8">
+      <div className="py-10 px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="max-w-7xl mx-auto mb-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -272,7 +264,7 @@ export function CinemasPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search cinemas..."
-                className="w-full pl-10 pr-4 py-3 bg-gray-900 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full pl-10 pr-4 py-3 bg-gray-900 border border-gray-800 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
 
@@ -282,7 +274,7 @@ export function CinemasPage() {
               <select
                 value={selectedCity}
                 onChange={(e) => setSelectedCity(e.target.value)}
-                className="w-full px-4 py-2 bg-gray-900 border border-gray-800 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full px-4 py-2 bg-gray-900 border border-gray-800 rounded text-white focus:outline-none focus:ring-2 focus:ring-red-500"
               >
                 <option value="">All Cities</option>
                 {cities.map((city) => (
@@ -301,7 +293,7 @@ export function CinemasPage() {
                   setSearchQuery('');
                   setSelectedCity('');
                 }}
-                className="w-full px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors"
+                className="w-full px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded transition-colors"
               >
                 Clear Filters
               </button>
@@ -325,7 +317,7 @@ export function CinemasPage() {
               {filteredCinemas.map((cinema) => (
                 <div
                   key={cinema.id}
-                  className="bg-gray-900/50 border border-gray-800 rounded-xl p-6 hover:border-red-500/50 transition-colors"
+                  className="bg-gray-900/50 border border-gray-800 rounded p-6 hover:border-red-500/50 transition-colors"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Info */}
@@ -340,15 +332,15 @@ export function CinemasPage() {
 
                       {/* Stats */}
                       <div className="grid grid-cols-3 gap-3">
-                        <div className="bg-gray-800/50 rounded-lg p-3 text-center">
+                        <div className="bg-gray-800/50 rounded p-3 text-center">
                           <div className="text-2xl font-bold text-red-400">{cinema.total_rooms}</div>
                           <div className="text-sm text-gray-400">Room</div>
                         </div>
-                        <div className="bg-gray-800/50 rounded-lg p-3 text-center">
+                        <div className="bg-gray-800/50 rounded p-3 text-center">
                           <div className="text-2xl font-bold text-blue-400">{cinema.totalSeats}</div>
                           <div className="text-sm text-gray-400">Seats</div>
                         </div>
-                        <div className="bg-gray-800/50 rounded-lg p-3 text-center">
+                        <div className="bg-gray-800/50 rounded p-3 text-center">
                           <div className="flex items-center justify-center gap-1">
                             <Star size={16} className="text-yellow-400" fill="currentColor" />
                             <span className="text-xl font-bold text-yellow-400">{cinema.rating?.toFixed(1)}</span>
@@ -372,7 +364,7 @@ export function CinemasPage() {
                             <div
                               key={room.id}
                               onClick={() => handleViewRoom(cinema, room)}
-                              className="flex items-center justify-between bg-gray-800/30 rounded-lg p-3 hover:bg-gray-800/50 transition-colors cursor-pointer group"
+                              className="flex items-center justify-between bg-gray-800/30 rounded p-3 hover:bg-gray-800/50 transition-colors cursor-pointer group"
                             >
                               <div>
                                 <p className="text-white font-medium group-hover:text-red-400 transition-colors">{room.name}</p>
@@ -403,7 +395,7 @@ export function CinemasPage() {
                   <div className="mt-4 pt-4 border-t border-gray-800">
                     <button 
                       onClick={() => handleViewShowtimes(cinema)}
-                      className="w-full sm:w-auto px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                      className="w-full sm:w-auto px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded transition-colors flex items-center justify-center gap-2"
                     >
                       View Showtimes
                       <ChevronRight size={18} />
@@ -414,12 +406,12 @@ export function CinemasPage() {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
       {/* Showtimes Modal */}
       {selectedCinema && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden border border-gray-800">
+          <div className="bg-gray-900 rounded w-full max-w-4xl max-h-[90vh] overflow-hidden border border-gray-800">
             {/* Modal Header */}
             <div className="p-6 border-b border-gray-800 flex items-center justify-between">
               <div>
@@ -431,7 +423,7 @@ export function CinemasPage() {
               </div>
               <button
                 onClick={closeModal}
-                className="p-2 hover:bg-gray-800 rounded-lg transition-colors text-gray-400 hover:text-white"
+                className="p-2 hover:bg-gray-800 rounded transition-colors text-gray-400 hover:text-white"
               >
                 <X size={24} />
               </button>
@@ -444,7 +436,7 @@ export function CinemasPage() {
                   <button
                     key={date}
                     onClick={() => setSelectedDate(date)}
-                    className={`flex-shrink-0 px-4 py-2 rounded-lg font-medium transition-colors ${
+                    className={`flex-shrink-0 px-4 py-2 rounded font-medium transition-colors ${
                       selectedDate === date
                         ? 'bg-red-600 text-white'
                         : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
@@ -476,17 +468,17 @@ export function CinemasPage() {
               ) : (
                 <div className="space-y-6">
                   {Object.values(getShowtimesByMovie()).map(({ movie, showtimes: movieShowtimes }) => (
-                    <div key={movie?.id} className="bg-gray-800/50 rounded-xl p-4">
+                    <div key={movie?.id} className="bg-gray-800/50 rounded p-4">
                       {/* Movie Info */}
                       <div className="flex gap-4 mb-4">
                         {movie?.poster_url ? (
                           <img
                             src={movie.poster_url}
                             alt={movie.title}
-                            className="w-20 h-28 object-cover rounded-lg flex-shrink-0"
+                            className="w-20 h-28 object-cover rounded flex-shrink-0"
                           />
                         ) : (
-                          <div className="w-20 h-28 bg-gray-700 rounded-lg flex-shrink-0 flex items-center justify-center">
+                          <div className="w-20 h-28 bg-gray-700 rounded flex-shrink-0 flex items-center justify-center">
                             <Film size={24} className="text-gray-500" />
                           </div>
                         )}
@@ -519,7 +511,7 @@ export function CinemasPage() {
                               key={showtime.id}
                               onClick={handleShowtimeClick}
                               disabled={isPast}
-                              className={`group relative rounded-lg p-3 transition-all text-center ${
+                              className={`group relative rounded p-3 transition-all text-center ${
                                 isPast
                                   ? 'bg-gray-800 text-gray-600 cursor-not-allowed opacity-50'
                                   : 'bg-gray-700 hover:bg-red-600'
@@ -536,7 +528,7 @@ export function CinemasPage() {
                               </div>
                               {/* Hover tooltip */}
                               {!isPast && (
-                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 rounded-lg text-xs text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg border border-gray-700">
+                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 rounded text-xs text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg border border-gray-700">
                                   <div className="flex items-center gap-1">
                                     <Ticket size={12} />
                                     <span>Book Now</span>
@@ -559,7 +551,7 @@ export function CinemasPage() {
       {/* Room Seats Modal */}
       {selectedRoom && roomModalCinema && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden border border-gray-800">
+          <div className="bg-gray-900 rounded w-full max-w-4xl max-h-[90vh] overflow-hidden border border-gray-800">
             {/* Modal Header */}
             <div className="p-6 border-b border-gray-800 flex items-center justify-between">
               <div>
@@ -571,7 +563,7 @@ export function CinemasPage() {
               </div>
               <button
                 onClick={closeRoomModal}
-                className="p-2 hover:bg-gray-800 rounded-lg transition-colors text-gray-400 hover:text-white"
+                className="p-2 hover:bg-gray-800 rounded transition-colors text-gray-400 hover:text-white"
               >
                 <X size={24} />
               </button>
@@ -600,7 +592,7 @@ export function CinemasPage() {
               {/* Screen */}
               <div className="mb-8">
                 <div className="relative">
-                  <div className="h-2 bg-gradient-to-b from-white/50 to-transparent rounded-t-full mx-12"></div>
+                  <div className="h-2 bg-gradient-to-b from-white/50 to-transparent rounded-t mx-12"></div>
                   <div className="text-center text-gray-400 text-sm mt-2">SCREEN</div>
                 </div>
               </div>
@@ -634,7 +626,7 @@ export function CinemasPage() {
                               return (
                                 <div
                                   key={seat.id}
-                                  className={`w-6 h-6 rounded-t-lg border-2 text-[10px] font-medium flex items-center justify-center ${getSeatColor(seat)}`}
+                                  className={`w-6 h-6 rounded-t border-2 text-[10px] font-medium flex items-center justify-center ${getSeatColor(seat)}`}
                                   title={`${row}${seat.number} - ${seat.seat_type}`}
                                 >
                                   {seat.is_active && (
@@ -648,7 +640,7 @@ export function CinemasPage() {
                             return (
                               <div
                                 key={`couple-${seat1.id}-${seat2.id}`}
-                                className="w-14 h-6 rounded-t-lg border-2 text-[10px] font-medium flex items-center justify-center gap-0.5 bg-pink-600/30 border-pink-500"
+                                className="w-14 h-6 rounded-t border-2 text-[10px] font-medium flex items-center justify-center gap-0.5 bg-pink-600/30 border-pink-500"
                                 title={`${row}${seat1.number}-${seat2.number} - Couple Seat`}
                               >
                                 <span className="text-gray-300">{seat1.number}</span>
@@ -661,7 +653,7 @@ export function CinemasPage() {
                           return (
                             <div
                               key={seat.id}
-                              className={`w-6 h-6 rounded-t-lg border-2 text-[10px] font-medium flex items-center justify-center ${getSeatColor(seat)}`}
+                              className={`w-6 h-6 rounded-t border-2 text-[10px] font-medium flex items-center justify-center ${getSeatColor(seat)}`}
                               title={`${row}${seat.number} - ${seat.seat_type}`}
                             >
                               {seat.is_active && (
@@ -680,19 +672,19 @@ export function CinemasPage() {
               {/* Legend */}
               <div className="flex flex-wrap justify-center gap-4 text-sm border-t border-gray-800 pt-6">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-t-lg bg-blue-600/30 border-2 border-blue-500"></div>
+                  <div className="w-6 h-6 rounded-t bg-blue-600/30 border-2 border-blue-500"></div>
                   <span className="text-gray-400">Standard</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-t-lg bg-purple-600/30 border-2 border-purple-500"></div>
+                  <div className="w-6 h-6 rounded-t bg-purple-600/30 border-2 border-purple-500"></div>
                   <span className="text-gray-400">VIP</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-6 rounded-t-lg bg-pink-600/30 border-2 border-pink-500"></div>
+                  <div className="w-10 h-6 rounded-t bg-pink-600/30 border-2 border-pink-500"></div>
                   <span className="text-gray-400">Couple Seat</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-t-lg bg-transparent border-2 border-transparent"></div>
+                  <div className="w-6 h-6 rounded-t bg-transparent border-2 border-transparent"></div>
                   <span className="text-gray-400">Inactive</span>
                 </div>
               </div>
@@ -702,7 +694,7 @@ export function CinemasPage() {
             <div className="p-4 border-t border-gray-800 bg-gray-800/30">
               <button
                 onClick={closeRoomModal}
-                className="w-full px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors"
+                className="w-full px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white font-medium rounded transition-colors"
               >
                 Close
               </button>

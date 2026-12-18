@@ -1,105 +1,134 @@
-from fastapi import Request, HTTPException
-from starlette.responses import Response
-import httpx
 import os
-import jwt
 from typing import Optional
-from dotenv import load_dotenv
 import certifi
-
+import httpx
+import jwt
+from dotenv import load_dotenv
+from fastapi import HTTPException, Request
+from starlette.responses import Response
 
 load_dotenv()
-SECRET_KEY = os.getenv("SECRET_KEY", "supersecretkey")
-ALGORITHM = os.getenv("ALGORITHM", "HS256")
 
-def verify_jwt(request: Request):
-    auth = request.headers.get("Authorization")
-    if not auth:
-        raise HTTPException(status_code=401, detail="Token missing")
-    if not auth.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Invalid header")
-    
-    token = auth.split(" ")[1]
-    try:
-        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except:  
-        raise HTTPException(status_code=401, detail="Invalid token")
+SECRET_KEY = os.getenv("JWT_SECRET") or os.getenv("SECRET_KEY", "supersecretkey")
+ALGORITHM = os.getenv("JWT_ALGORITHM") or os.getenv("ALGORITHM", "HS256")
 
-def verify_jwt_optional(request: Request):
-    """Optional JWT verification - returns None if no token"""
+EXCLUDED_RESPONSE_HEADERS = {
+    "content-encoding",
+    "content-length",
+    "transfer-encoding",
+    "connection",
+    "keep-alive",
+}
+
+# Persistent HTTP/1.1 Keep-Alive connection pool across all gateway requests
+_shared_http_client: Optional[httpx.AsyncClient] = None
+
+
+def get_http_client() -> httpx.AsyncClient:
+    global _shared_http_client
+    if _shared_http_client is None or _shared_http_client.is_closed:
+        _shared_http_client = httpx.AsyncClient(
+            verify=certifi.where(),
+            follow_redirects=True,
+            timeout=httpx.Timeout(90.0, connect=10.0),
+            limits=httpx.Limits(
+                max_keepalive_connections=60,
+                max_connections=120,
+                keepalive_expiry=60.0,
+            ),
+        )
+    return _shared_http_client
+
+
+async def close_http_client() -> None:
+    global _shared_http_client
+    if _shared_http_client is not None and not _shared_http_client.is_closed:
+        await _shared_http_client.aclose()
+        _shared_http_client = None
+
+
+def _extract_token(request: Request) -> Optional[str]:
     auth = request.headers.get("Authorization")
     if not auth or not auth.startswith("Bearer "):
         return None
-    
-    token = auth.split(" ")[1]
+    return auth.split(" ", 1)[1].strip()
+
+
+def verify_jwt(request: Request) -> dict:
+    token = _extract_token(request)
+    if not token:
+        raise HTTPException(status_code=401, detail="Authentication token missing")
     try:
         return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except:
-        return None
-
-def verify_admin(request: Request):
-    """Verify JWT and check if user has admin role"""
-    auth = request.headers.get("Authorization")
-    if not auth:
-        raise HTTPException(status_code=401, detail="Token missing")
-    if not auth.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Invalid header")
-    
-    token = auth.split(" ")[1]
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        
-        # Check if user has admin role
-        role = payload.get("role")
-        if role != "admin":
-            raise HTTPException(status_code=403, detail="You do not have permission to access this resource")
-        
-        return payload
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expired")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid token")
-    except HTTPException:
-        raise
-    except:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    
-async def proxy(request: Request, path: str, url_service: str, user_id: Optional[str] = None):
-    url = url_service + path
+
+
+def verify_jwt_optional(request: Request) -> Optional[dict]:
+    token = _extract_token(request)
+    if not token:
+        return None
+    try:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except jwt.PyJWTError:
+        return None
+
+
+def verify_admin(request: Request) -> dict:
+    payload = verify_jwt(request)
+    if payload.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required")
+    return payload
+
+
+async def proxy(
+    request: Request,
+    path: str,
+    url_service: str,
+    user_id: Optional[str] = None,
+    timeout_seconds: float = 90.0,
+) -> Response:
+    url = url_service.rstrip("/") + "/" + path.lstrip("/")
     method = request.method.lower()
-    headers = dict(request.headers)
-    # Chỉ loại bỏ Host header nếu URL không phải localhost (để tránh vấn đề với external services)
-    if not url_service.startswith("http://localhost"):
-        headers.pop('host', None)
+
+    headers = {
+        k: v
+        for k, v in request.headers.items()
+        if k.lower() not in {"host", "content-length"}
+    }
     if user_id:
-        headers["x-user-id"] = user_id
-    
+        headers["x-user-id"] = str(user_id)
+
     body = await request.body()
     params = dict(request.query_params)
-    
-    # Tăng timeout lên 60 giây để tránh ReadTimeout
-    timeout = httpx.Timeout(60.0, connect=10.0)
-    
-    async with httpx.AsyncClient(timeout=timeout, verify=certifi.where()) as client:
+    client = get_http_client()
+
+    try:
         resp = await client.request(
-            method,
-            url,
+            method=method,
+            url=url,
             headers=headers,
             params=params,
-            content=body
+            content=body,
+            timeout=timeout_seconds,
         )
-        print(resp)
-        # Create response with CORS headers
-        response = Response(
-            content=resp.content,
-            status_code=resp.status_code,
-            headers=resp.headers
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Upstream service unavailable ({url_service}): {str(exc)}",
         )
-        
-        # Add CORS headers manually for proxied responses
-        response.headers["Access-Control-Allow-Origin"] = "*"
-        response.headers["Access-Control-Allow-Credentials"] = "true"
-        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, x-user-id"
-        
-        return response
+
+    safe_headers = {
+        k: v
+        for k, v in resp.headers.items()
+        if k.lower() not in EXCLUDED_RESPONSE_HEADERS
+    }
+
+    return Response(
+        content=resp.content,
+        status_code=resp.status_code,
+        headers=safe_headers,
+        media_type=resp.headers.get("content-type"),
+    )

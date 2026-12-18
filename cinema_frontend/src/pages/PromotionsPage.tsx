@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Percent,
   Calendar,
@@ -18,51 +19,49 @@ import { movieService } from '../services/movieService';
 import { ProgressBar } from '../components/ui';
 
 export function PromotionsPage() {
-  const [promotions, setPromotions] = useState<Promotion[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [movieNames, setMovieNames] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    fetchPromotions();
-  }, []);
-
-  const fetchPromotions = async () => {
-    try {
-      setIsLoading(true);
+  const { data: promotionsData, isLoading } = useQuery({
+    queryKey: ['promotions'],
+    queryFn: async () => {
       const data = await promotionService.getActivePromotions();
-      setPromotions(data);
+      return data;
+    }
+  });
 
-      // Fetch movie names for promotions with MOVIES applicable_items
+  const promotions = promotionsData || [];
+
+  const { data: movieNamesData } = useQuery({
+    queryKey: ['promotions', 'movieNames', promotions],
+    queryFn: async () => {
       const movieIds = new Set<string>();
-      data.forEach(promo => {
+      promotions.forEach(promo => {
         if (promo.applicable_to === 'MOVIES' && promo.applicable_items) {
           promo.applicable_items.forEach(id => movieIds.add(id));
         }
       });
 
-      if (movieIds.size > 0) {
-        const names: Record<string, string> = {};
-        await Promise.all(
-          Array.from(movieIds).map(async (id) => {
-            try {
-              const movie = await movieService.getMovie(id);
-              names[id] = movie.title;
-            } catch (err) {
-              console.error(`Failed to fetch movie ${id}:`, err);
-              names[id] = `Phim #${id}`;
-            }
-          })
-        );
-        setMovieNames(names);
-      }
-    } catch (err) {
-      console.error('Failed to load promotions:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      if (movieIds.size === 0) return {};
+
+      const names: Record<string, string> = {};
+      await Promise.all(
+        Array.from(movieIds).map(async (id) => {
+          try {
+            const movie = await movieService.getMovie(id);
+            names[id] = movie.title;
+          } catch (err) {
+            console.error(`Failed to fetch movie ${id}:`, err);
+            names[id] = `Phim #${id}`;
+          }
+        })
+      );
+      return names;
+    },
+    enabled: promotions.length > 0
+  });
+
+  const movieNames = movieNamesData || {};
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -150,7 +149,7 @@ export function PromotionsPage() {
                 placeholder="Search promotions..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-[#1a1a2e] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-red-500"
+                className="w-full pl-10 pr-4 py-3 bg-[#1a1a2e] border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:border-red-500"
               />
             </div>
           </div>
@@ -158,9 +157,9 @@ export function PromotionsPage() {
           {/* Stats */}
           {promotions.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              <div className="bg-gradient-to-br from-red-500/20 to-red-600/10 border border-red-500/30 rounded-lg p-4">
+              <div className="bg-gradient-to-br from-red-500/20 to-red-600/10 border border-red-500/30 rounded p-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-red-500/20 rounded-lg">
+                  <div className="p-2 bg-red-500/20 rounded">
                     <Tag className="text-red-400" size={24} />
                   </div>
                   <div>
@@ -170,9 +169,9 @@ export function PromotionsPage() {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-green-500/20 to-green-600/10 border border-green-500/30 rounded-lg p-4">
+              <div className="bg-gradient-to-br from-green-500/20 to-green-600/10 border border-green-500/30 rounded p-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-500/20 rounded-lg">
+                  <div className="p-2 bg-green-500/20 rounded">
                     <CheckCircle2 className="text-green-400" size={24} />
                   </div>
                   <div>
@@ -184,9 +183,9 @@ export function PromotionsPage() {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-500/20 to-orange-600/10 border border-orange-500/30 rounded-lg p-4">
+              <div className="bg-gradient-to-br from-orange-500/20 to-orange-600/10 border border-orange-500/30 rounded p-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-orange-500/20 rounded-lg">
+                  <div className="p-2 bg-orange-500/20 rounded">
                     <AlertCircle className="text-orange-400" size={24} />
                   </div>
                   <div>
@@ -217,7 +216,7 @@ export function PromotionsPage() {
                 return (
                   <div
                     key={promo.id}
-                    className={`bg-[#1a1a2e] border rounded-xl overflow-hidden hover:scale-[1.02] transition-all flex flex-col h-full ${isLimited ? 'border-gray-700 opacity-60' : 'border-gray-700 hover:border-red-500/50'
+                    className={`bg-[#1a1a2e] border rounded overflow-hidden hover:scale-[1.02] transition-all flex flex-col h-full ${isLimited ? 'border-gray-700 opacity-60' : 'border-gray-700 hover:border-red-500/50'
                       }`}
                   >
                     {/* Banner */}
@@ -330,7 +329,7 @@ export function PromotionsPage() {
 
                       {/* Code */}
                       <div className="flex items-center gap-2 mt-auto">
-                        <div className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                        <div className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded">
                           <p className="text-xs text-gray-400 mb-1">Promo Code</p>
                           <p className="text-white font-mono font-bold tracking-wider">
                             {promo.code}
@@ -339,7 +338,7 @@ export function PromotionsPage() {
                         <button
                           onClick={() => copyCode(promo.code)}
                           disabled={!!isLimited}
-                          className={`p-3 rounded-lg transition-colors ${isLimited
+                          className={`p-3 rounded transition-colors ${isLimited
                             ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
                             : copiedCode === promo.code
                               ? 'bg-green-500 text-white'
@@ -368,7 +367,7 @@ export function PromotionsPage() {
 
           {/* Info Box */}
           <div className="mt-12">
-            <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-6 flex gap-4">
+            <div className="bg-blue-500/10 border border-blue-500/30 rounded p-6 flex gap-4">
               <AlertCircle className="flex-shrink-0 text-blue-400" size={24} />
               <div>
                 <h4 className="text-white font-semibold mb-2">How to use promotion code</h4>

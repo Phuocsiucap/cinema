@@ -230,7 +230,7 @@ export function AddRoomsPage() {
       <AdminLayout>
         <div className="p-6 flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
-            <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="w-20 h-20 bg-green-500/20 rounded flex items-center justify-center mx-auto mb-6">
               <Check size={40} className="text-green-500" />
             </div>
             <h2 className="text-2xl font-bold text-white mb-2">Cinema created successfully!</h2>
@@ -263,7 +263,7 @@ export function AddRoomsPage() {
         {/* Page Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-pink-600/20 rounded-lg">
+            <div className="p-2 bg-pink-600/20 rounded">
               <Armchair size={28} className="text-pink-500" />
             </div>
             <div>
@@ -276,14 +276,14 @@ export function AddRoomsPage() {
         {/* Progress Steps */}
         <div className="flex items-center gap-4 mb-8">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-white font-bold text-sm">
+            <div className="w-8 h-8 rounded bg-green-600 flex items-center justify-center text-white font-bold text-sm">
               <Check size={16} />
             </div>
             <span className="text-green-400 font-medium">Thông tin rạp</span>
           </div>
           <div className="flex-1 h-0.5 bg-pink-600" />
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-pink-600 flex items-center justify-center text-white font-bold text-sm">
+            <div className="w-8 h-8 rounded bg-pink-600 flex items-center justify-center text-white font-bold text-sm">
               2
             </div>
             <span className="text-white font-medium">Cấu hình phòng & ghế</span>
@@ -292,13 +292,13 @@ export function AddRoomsPage() {
 
         {/* Error Alert */}
         {error && (
-          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/50 rounded-lg text-red-400">
+          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/50 rounded text-red-400">
             {error}
           </div>
         )}
 
         {/* Rooms Section */}
-        <div className="bg-[#1a1a2e] border border-gray-800 rounded-xl p-6 mb-8">
+        <div className="bg-[#1a1a2e] border border-gray-800 rounded p-6 mb-8">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
               <Building2 size={20} className="text-pink-500" />
@@ -307,7 +307,7 @@ export function AddRoomsPage() {
             <button
               type="button"
               onClick={addRoom}
-              className="flex items-center gap-2 px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded transition-colors"
             >
               <Plus size={18} />
               Add Room
@@ -321,7 +321,7 @@ export function AddRoomsPage() {
               <button
                 type="button"
                 onClick={addRoom}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-pink-600/20 hover:bg-pink-600/30 text-pink-400 rounded-lg transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-pink-600/20 hover:bg-pink-600/30 text-pink-400 rounded transition-colors"
               >
                 <Plus size={18} />
                 Add first room
@@ -336,7 +336,7 @@ export function AddRoomsPage() {
                     key={room.id}
                     type="button"
                     onClick={() => setActiveRoomIndex(index)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded whitespace-nowrap transition-colors ${
                       activeRoomIndex === index
                         ? 'bg-pink-600 text-white'
                         : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
@@ -369,7 +369,7 @@ export function AddRoomsPage() {
                         type="text"
                         value={rooms[activeRoomIndex].name}
                         onChange={(e) => updateRoomName(activeRoomIndex, e.target.value)}
-                        className="w-full px-4 py-2 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-pink-500/50"
+                        className="w-full px-4 py-2 bg-[#0f0f1a] border border-gray-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-pink-500/50"
                       />
                     </div>
                     <div>
@@ -386,7 +386,7 @@ export function AddRoomsPage() {
                           parseInt(e.target.value) || 1,
                           rooms[activeRoomIndex].seatsPerRow
                         )}
-                        className="w-full px-4 py-2 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-pink-500/50"
+                        className="w-full px-4 py-2 bg-[#0f0f1a] border border-gray-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-pink-500/50"
                       />
                     </div>
                     <div>
@@ -403,20 +403,20 @@ export function AddRoomsPage() {
                           rooms[activeRoomIndex].rows,
                           parseInt(e.target.value) || 1
                         )}
-                        className="w-full px-4 py-2 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-pink-500/50"
+                        className="w-full px-4 py-2 bg-[#0f0f1a] border border-gray-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-pink-500/50"
                       />
                     </div>
                   </div>
 
                   {/* Seat Type Selector */}
-                  <div className="flex flex-wrap items-center gap-4 p-4 bg-[#0f0f1a] rounded-lg">
+                  <div className="flex flex-wrap items-center gap-4 p-4 bg-[#0f0f1a] rounded">
                     <span className="text-sm text-gray-400">Chọn loại ghế:</span>
                     {(Object.keys(SEAT_COLORS) as SeatType[]).map((type) => (
                       <button
                         key={type}
                         type="button"
                         onClick={() => setCurrentSeatType(type)}
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-colors ${
+                        className={`flex items-center gap-2 px-3 py-1.5 rounded border transition-colors ${
                           currentSeatType === type
                             ? 'border-white bg-white/10'
                             : 'border-gray-700 hover:border-gray-500'
@@ -429,7 +429,7 @@ export function AddRoomsPage() {
                     <button
                       type="button"
                       onClick={applyTypeToSelected}
-                      className="px-4 py-1.5 bg-green-600 hover:bg-green-500 text-white text-sm rounded-lg transition-colors ml-auto"
+                      className="px-4 py-1.5 bg-green-600 hover:bg-green-500 text-white text-sm rounded transition-colors ml-auto"
                     >
                       Apply to selected seats
                     </button>
@@ -467,11 +467,11 @@ export function AddRoomsPage() {
                   </div>
 
                   {/* Seat Layout */}
-                  <div className="bg-[#0f0f1a] rounded-xl p-6 overflow-x-auto">
+                  <div className="bg-[#0f0f1a] rounded p-6 overflow-x-auto">
                     {/* Screen */}
                     <div className="flex justify-center mb-8">
                       <div className="relative w-full max-w-2xl">
-                        <div className="w-full h-2 bg-gradient-to-r from-transparent via-gray-500 to-transparent rounded-b-full" />
+                        <div className="w-full h-2 bg-gradient-to-r from-transparent via-gray-500 to-transparent rounded-b" />
                         <p className="text-center text-gray-500 text-xs mt-2 uppercase tracking-widest">Màn hình</p>
                       </div>
                     </div>
@@ -576,7 +576,7 @@ export function AddRoomsPage() {
             <button
               type="button"
               onClick={() => navigate('/admin/cinemas/add')}
-              className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+              className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded transition-colors"
             >
               Back
             </button>
@@ -584,7 +584,7 @@ export function AddRoomsPage() {
               type="button"
               onClick={handleSubmit}
               disabled={isLoading || rooms.length === 0}
-              className="flex items-center gap-2 px-8 py-3 bg-pink-600 hover:bg-pink-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-8 py-3 bg-pink-600 hover:bg-pink-500 text-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>

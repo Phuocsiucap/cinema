@@ -1,152 +1,24 @@
-# Cinema E-commerce Microservices
+# Cinema Booking System v2.0 (Microservices + Auto Crawler)
 
-A microservices-based cinema ticket booking system built with FastAPI, React, and Node.js.
+Hệ thống đặt vé rạp chiếu phim theo kiến trúc Microservices đã được tái cấu trúc tinh gọn, tích hợp cơ chế **Crawl dữ liệu phim tự động (bấm nút thủ công trên Admin)** thay thế cho việc nhập liệu tay.
 
-## Architecture
+## Kiến trúc hệ thống
 
-- **API Gateway** (FastAPI) - Routes requests to appropriate services
-- **Auth Service** (FastAPI) - Authentication, authorization, and user management
-- **Cinema Service** (FastAPI) - Movie and cinema management
-- **Seat Booking Service** (Node.js) - Real-time seat booking with WebSockets
-- **Frontend** (React/TypeScript) - User interface
+1. **API Gateway (`services/api_gateway` - Port 8000)** — Định tuyến tập trung, xác thực JWT/Admin.
+2. **Auth & User Service (`services/auth-service` - Port 8002)** — Đăng ký, đăng nhập JWT tinh gọn (kích hoạt ngay không cần OTP/OAuth phức tạp) và quản lý người dùng.
+3. **Cinema & Crawler Service (`services/cinema-service` - Port 8003)** — Quản lý phim, tích hợp bộ máy Crawl từ **KKPhim (PhimAPI)**, **OPhim**, và **TMDB**, tạo nhanh cụm rạp/phòng ghế chuẩn và tự động xếp lịch suất chiếu chống trùng giờ.
+4. **Seat Booking Service (`services/seatbooking-service` - Port 8004)** — Đặt vé và khóa hàng bằng PostgreSQL Transaction (`SELECT ... FOR UPDATE`), mã khuyến mãi và xuất/soát vé QR (không cần Redis hay Socket.IO rời rạc).
+5. **Frontend (`cinema_frontend` - Port 5173)** — React + TypeScript + TailwindCSS.
 
-## Prerequisites
+## Luồng vận hành nhanh cho Admin
 
-- Docker and Docker Compose
-- At least 4GB RAM available
-- External PostgreSQL database
-- External Redis instance
+1. Truy cập `/admin/movies` → Chọn nguồn (`KKPhim`, `OPhim`, hoặc `TMDB`), chọn danh mục hoặc nhập từ khóa → Bấm **"Bấm Crawl Phim Ngay"**.
+2. Truy cập `/admin/cinemas` → Bấm **"Khởi Tạo 4 Rạp Mẫu"** (hoặc **Tạo Rạp Nhanh**).
+3. Truy cập `/admin/showtimes` → Chọn khung giờ và số ngày → Bấm **"Tự Động Xếp Lịch Chiếu"**.
+4. Khách hàng truy cập trang chủ `/` để xem Hero Banner tự động, chọn suất chiếu, chọn ghế và thanh toán nhận vé QR trong 1 chạm.
 
-## Environment Setup
+## Chạy toàn bộ hệ thống trên Windows
 
-1. Copy the example environment file:
-```bash
-cp .env.example .env
+```bat
+start_all.bat
 ```
-
-2. Update the `.env` file with your actual database and service credentials:
-```bash
-# Required environment variables
-DATABASE_URL=postgresql://username:password@host:port/database_name
-REDIS_URL=redis://host:port
-SECRET_KEY=your-secret-key-here
-JWT_SECRET=your-secret-key-here
-
-# Optional: OAuth, SMTP, Cloudinary settings
-GOOGLE_CLIENT_ID=your-google-client-id
-GITHUB_CLIENT_ID=your-github-client-id
-MICROSOFT_CLIENT_ID=your-microsoft-client-id
-SMTP_SERVER=smtp.gmail.com
-CLOUDINARY_CLOUD_NAME=your-cloudinary-name
-# ... etc (see .env.example for all variables)
-```
-
-3. Validate your environment variables:
-```bash
-chmod +x check_env.sh
-./check_env.sh
-```
-
-## Quick Start
-
-1. Clone the repository
-2. Navigate to the project directory
-3. Set up environment variables (see Environment Setup above)
-4. Run the application:
-
-```bash
-docker-compose up --build
-```
-
-The application will be available at:
-- API Gateway: http://localhost:8000
-- Auth Service: http://localhost:8002
-- Cinema Service: http://localhost:8003
-- Seat Booking Service: http://localhost:8004
-
-## Services
-
-### API Gateway
-- Port: 8000
-- Routes all API requests to appropriate microservices
-- Handles JWT authentication
-
-### Auth Service
-- Port: 8002
-- Handles user authentication (login/register)
-- Manages user profiles and data
-- Supports Google OAuth
-
-### Cinema Service
-- Port: 8003
-- Manages cinemas, movies, showtimes
-
-### Seat Booking Service
-- Port: 8004
-- Real-time seat booking with Socket.IO
-- Uses Redis for session management
-
-### Frontend
-- Port: 3000
-- React application with TypeScript
-- Responsive UI with Tailwind CSS
-
-## Database
-
-- PostgreSQL 15
-- Redis 7 (for caching and sessions)
-
-## Environment Variables
-
-Create a `.env` file in the root directory with:
-
-```env
-# Database
-DATABASE_URL=postgresql://postgres:password@localhost:5432/cinema_db
-
-# JWT
-SECRET_KEY=your-secret-key-here
-ALGORITHM=HS256
-
-# Google OAuth
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-
-# Service URLs
-AUTH_SERVICE_URL=http://localhost:8002
-CINEMA_SERVICE_URL=http://localhost:8003
-SEATBOOKING_SERVICE_URL=http://localhost:8004
-
-# Ports
-GATEWAY_PORT=8000
-```
-
-## Development
-
-To run individual services for development:
-
-```bash
-# API Gateway
-cd services/api_gateway && pip install -r requirements.txt && uvicorn app.main:app --reload
-
-# Auth Service
-cd services/auth-service && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8002
-
-# Cinema Service
-cd services/cinema-service && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8003
-
-# Seat Booking Service
-cd seatbooking-service && npm install && npm run dev
-
-# Frontend
-cd cinema_frontend && npm install && npm run dev
-```
-
-## API Documentation
-
-Once running, API documentation is available at:
-- API Gateway: http://localhost:8000/docs
-- Auth Service: http://localhost:8002/docs
-- Cinema Service: http://localhost:8003/docs"# cinema-" 
-"# cinema" 
-"# cinema" 

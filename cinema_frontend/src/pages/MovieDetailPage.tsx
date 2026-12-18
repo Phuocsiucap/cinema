@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import type { Movie } from '../types/movie';
 import { movieService } from '../services';
@@ -10,30 +11,16 @@ type TabType = 'overview' | 'cast' | 'reviews' | 'trailer';
 const MovieDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [movie, setMovie] = useState<Movie | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [isTrailerOpen, setIsTrailerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>('overview');
 
-  useEffect(() => {
-    const fetchMovie = async () => {
-      if (!id) return;
-      
-      try {
-        setLoading(true);
-        const data = await movieService.getMovie(id);
-        setMovie(data);
-      } catch (err) {
-        console.error('Error loading movie information:', err);
-        setError('Unable to load movie information');
-      } finally {
-        setLoading(false);
-      }
-    };
+  const { data: movie, isLoading: loading, isError } = useQuery({
+    queryKey: ['movie', id],
+    queryFn: () => movieService.getMovie(id!),
+    enabled: !!id,
+  });
 
-    fetchMovie();
-  }, [id]);
+  const error = isError ? 'Unable to load movie information' : null;
 
   if (loading) {
     return (
@@ -75,8 +62,8 @@ const MovieDetailPage = () => {
     {
       id: 2,
       rating: 8,
-      title: 'Visually Stunning',
-      content: 'Visually stunning, every image to antilins hiding copalations cairn the assemate scent.',
+      title: 'Hình ảnh & Âm thanh mãn nhãn',
+      content: 'Nhịp phim cuốn hút, kỹ xảo đẹp mắt và âm thanh tại rạp cực kỳ sống động.',
       author: 'MovieBuff'
     }
   ];
@@ -130,7 +117,7 @@ const MovieDetailPage = () => {
                 <img
                   src={movie.poster_url || '/placeholder-poster.jpg'}
                   alt={movie.title}
-                  className="w-40 h-60 object-cover rounded-lg shadow-2xl"
+                  className="w-40 h-60 object-cover rounded shadow-2xl"
                 />
               </div>
 
@@ -165,7 +152,7 @@ const MovieDetailPage = () => {
                 {/* Book Tickets Button */}
                 <button 
                   onClick={() => navigate(`/booking/${movie.id}`)}
-                  className="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-lg transition-colors text-sm"
+                  className="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded transition-colors text-sm"
                 >
                   Book Tickets
                 </button>
@@ -208,7 +195,7 @@ const MovieDetailPage = () => {
                     <div>
                       {movie.trailer_url && (
                         <div 
-                          className="relative rounded-lg overflow-hidden cursor-pointer group"
+                          className="relative rounded overflow-hidden cursor-pointer group"
                           onClick={() => setIsTrailerOpen(true)}
                         >
                           {/* Trailer Label */}
@@ -225,7 +212,7 @@ const MovieDetailPage = () => {
                           />
                           {/* Play Button Overlay */}
                           <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                            <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <div className="w-12 h-12 bg-white/90 rounded flex items-center justify-center group-hover:scale-110 transition-transform">
                               <svg className="w-6 h-6 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M8 5v14l11-7z" />
                               </svg>
@@ -242,13 +229,13 @@ const MovieDetailPage = () => {
                         {cast.slice(0, 4).map((member, index) => (
                           <div key={member.actor.id || index} className="flex-shrink-0 text-center">
                             <div 
-                              className="w-14 h-14 mx-auto mb-1.5 rounded-full bg-gray-700 overflow-hidden p-[2px]"
+                              className="w-14 h-14 mx-auto mb-1.5 rounded bg-gray-700 overflow-hidden p-[2px]"
                               style={{ 
                                 background: 'linear-gradient(135deg, #D4AF37, #C5A028, #B8860B, #DAA520, #FFD700)',
                                 boxShadow: '0 0 12px rgba(212, 175, 55, 0.5)' 
                               }}
                             >
-                              <div className="w-full h-full rounded-full overflow-hidden bg-gray-800">
+                              <div className="w-full h-full rounded overflow-hidden bg-gray-800">
                                 {member.actor.photo_url ? (
                                   <img
                                     src={member.actor.photo_url}
@@ -269,7 +256,7 @@ const MovieDetailPage = () => {
                         {/* Director */}
                         {movie.director && (
                           <div className="flex-shrink-0 text-center">
-                            <div className="w-14 h-14 mx-auto mb-1.5 rounded-full bg-gray-700 overflow-hidden flex items-center justify-center">
+                            <div className="w-14 h-14 mx-auto mb-1.5 rounded bg-gray-700 overflow-hidden flex items-center justify-center">
                               <span className="text-lg text-gray-400">{movie.director.charAt(0)}</span>
                             </div>
                             <p className="text-[10px] font-medium text-white truncate w-14">{movie.director}</p>
@@ -285,7 +272,7 @@ const MovieDetailPage = () => {
                     <h3 className="text-base font-semibold mb-3">User Reviews</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {reviews.map((review) => (
-                        <div key={review.id} className="bg-[#252525]/80 rounded-lg p-3">
+                        <div key={review.id} className="bg-[#252525]/80 rounded p-3">
                           <div className="flex items-center gap-1.5 mb-1.5">
                             <svg className="w-3 h-3 text-amber-400 fill-amber-400" viewBox="0 0 20 20">
                               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -310,13 +297,13 @@ const MovieDetailPage = () => {
                     {cast.map((member, index) => (
                       <div key={member.actor.id || index} className="text-center">
                         <div 
-                          className="w-12 h-12 mx-auto mb-1.5 rounded-full bg-gray-700 overflow-hidden p-[2px]"
+                          className="w-12 h-12 mx-auto mb-1.5 rounded bg-gray-700 overflow-hidden p-[2px]"
                           style={{ 
                             background: 'linear-gradient(135deg, #D4AF37, #C5A028, #B8860B, #DAA520, #FFD700)',
                             boxShadow: '0 0 12px rgba(212, 175, 55, 0.5)' 
                           }}
                         >
-                          <div className="w-full h-full rounded-full overflow-hidden bg-gray-800">
+                          <div className="w-full h-full rounded overflow-hidden bg-gray-800">
                             {member.actor.photo_url ? (
                               <img
                                 src={member.actor.photo_url}
@@ -337,7 +324,7 @@ const MovieDetailPage = () => {
                     {/* Director */}
                     {movie.director && (
                       <div className="text-center">
-                        <div className="w-12 h-12 mx-auto mb-1.5 rounded-full bg-gray-700 overflow-hidden flex items-center justify-center">
+                        <div className="w-12 h-12 mx-auto mb-1.5 rounded bg-gray-700 overflow-hidden flex items-center justify-center">
                           <span className="text-base text-gray-400">{movie.director.charAt(0)}</span>
                         </div>
                         <p className="text-[10px] font-medium truncate">{movie.director}</p>
@@ -353,7 +340,7 @@ const MovieDetailPage = () => {
                   <h3 className="text-base font-semibold mb-3">User Reviews</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {reviews.map((review) => (
-                      <div key={review.id} className="bg-[#252525] rounded-lg p-2.5">
+                      <div key={review.id} className="bg-[#252525] rounded p-2.5">
                         <div className="flex items-center gap-1.5 mb-1">
                           <svg className="w-3 h-3 text-amber-400 fill-amber-400" viewBox="0 0 20 20">
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -375,7 +362,7 @@ const MovieDetailPage = () => {
                   <h3 className="text-base font-semibold mb-3">Trailer</h3>
                   {movie.trailer_url ? (
                     <div 
-                      className="relative max-w-xl rounded-lg overflow-hidden cursor-pointer group"
+                      className="relative max-w-xl rounded overflow-hidden cursor-pointer group"
                       onClick={() => setIsTrailerOpen(true)}
                     >
                       <img
@@ -384,7 +371,7 @@ const MovieDetailPage = () => {
                         className="w-full aspect-video object-cover"
                       />
                       <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/50 transition-colors">
-                        <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <div className="w-12 h-12 bg-white/90 rounded flex items-center justify-center group-hover:scale-110 transition-transform">
                           <svg className="w-6 h-6 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M8 5v14l11-7z" />
                           </svg>

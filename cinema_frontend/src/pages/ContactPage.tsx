@@ -32,7 +32,7 @@ export default function ContactPage() {
           <div className="py-16 md:py-24">
             <div className="p-4">
               <div
-                className="flex min-h-[320px] flex-col items-center justify-center gap-6 rounded-xl bg-cover bg-center bg-no-repeat p-4 md:gap-8"
+                className="flex min-h-[320px] flex-col items-center justify-center gap-6 rounded bg-cover bg-center bg-no-repeat p-4 md:gap-8"
                 style={{
                   backgroundImage: 'linear-gradient(rgba(16, 24, 34, 0.7) 0%, rgba(16, 24, 34, 0.9) 100%), url("https://images.unsplash.com/photo-1423666639041-f56000c27a9a?q=80&w=2070")'
                 }}
@@ -64,7 +64,7 @@ export default function ContactPage() {
 
                 {/* Contact Cards */}
                 <div className="flex flex-col gap-6">
-                  <div className="flex items-start gap-4 rounded-xl border border-white/10 bg-white/5 p-6">
+                  <div className="flex items-start gap-4 rounded border border-white/10 bg-white/5 p-6">
                     <MapPin className="w-6 h-6 text-red-500 mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="text-white text-lg font-semibold mb-2">Address</h3>
@@ -75,7 +75,7 @@ export default function ContactPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-4 rounded-xl border border-white/10 bg-white/5 p-6">
+                  <div className="flex items-start gap-4 rounded border border-white/10 bg-white/5 p-6">
                     <Phone className="w-6 h-6 text-red-500 mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="text-white text-lg font-semibold mb-2">Phone</h3>
@@ -86,7 +86,7 @@ export default function ContactPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-4 rounded-xl border border-white/10 bg-white/5 p-6">
+                  <div className="flex items-start gap-4 rounded border border-white/10 bg-white/5 p-6">
                     <Mail className="w-6 h-6 text-red-500 mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="text-white text-lg font-semibold mb-2">Email</h3>
@@ -97,7 +97,7 @@ export default function ContactPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-4 rounded-xl border border-white/10 bg-white/5 p-6">
+                  <div className="flex items-start gap-4 rounded border border-white/10 bg-white/5 p-6">
                     <Clock className="w-6 h-6 text-red-500 mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="text-white text-lg font-semibold mb-2">Business Hours</h3>
@@ -115,25 +115,25 @@ export default function ContactPage() {
                   <div className="flex gap-4">
                     <a
                       href="#"
-                      className="flex items-center justify-center w-12 h-12 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+                      className="flex items-center justify-center w-12 h-12 rounded bg-white/10 hover:bg-white/20 transition-colors"
                     >
                       <Facebook className="w-5 h-5 text-blue-500" />
                     </a>
                     <a
                       href="#"
-                      className="flex items-center justify-center w-12 h-12 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+                      className="flex items-center justify-center w-12 h-12 rounded bg-white/10 hover:bg-white/20 transition-colors"
                     >
                       <Instagram className="w-5 h-5 text-pink-500" />
                     </a>
                     <a
                       href="#"
-                      className="flex items-center justify-center w-12 h-12 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+                      className="flex items-center justify-center w-12 h-12 rounded bg-white/10 hover:bg-white/20 transition-colors"
                     >
                       <Twitter className="w-5 h-5 text-blue-400" />
                     </a>
                     <a
                       href="#"
-                      className="flex items-center justify-center w-12 h-12 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+                      className="flex items-center justify-center w-12 h-12 rounded bg-white/10 hover:bg-white/20 transition-colors"
                     >
                       <Youtube className="w-5 h-5 text-red-500" />
                     </a>
@@ -163,7 +163,7 @@ export default function ContactPage() {
                         value={formData.name}
                         onChange={handleChange}
                         required
-                        className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                        className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded text-white placeholder-white/50 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                         placeholder="Enter your full name"
                       />
                     </div>
@@ -179,7 +179,7 @@ export default function ContactPage() {
                         value={formData.email}
                         onChange={handleChange}
                         required
-                        className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                        className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded text-white placeholder-white/50 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                         placeholder="Enter your email address"
                       />
                     </div>
@@ -195,7 +195,7 @@ export default function ContactPage() {
                       value={formData.subject}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                      className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                     >
                       <option value="" className="bg-gray-900">Select subject</option>
                       <option value="support" className="bg-gray-900">Technical Support</option>
@@ -217,14 +217,14 @@ export default function ContactPage() {
                       onChange={handleChange}
                       required
                       rows={6}
-                      className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 resize-none"
+                      className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded text-white placeholder-white/50 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 resize-none"
                       placeholder="Describe your issue in detail..."
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="flex items-center justify-center gap-2 w-full px-6 py-4 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors"
+                    className="flex items-center justify-center gap-2 w-full px-6 py-4 bg-red-600 text-white rounded font-semibold hover:bg-red-700 transition-colors"
                   >
                     <Send className="w-5 h-5" />
                     Send Message

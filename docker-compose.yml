@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # API Gateway
   api-gateway:
     build: ./services/api_gateway
     restart: unless-stopped
@@ -9,20 +8,22 @@ services:
       - "${GATEWAY_PORT:-8000}:8000"
     env_file:
       - ./services/api_gateway/.env
+    environment:
+      - AUTH_SERVICE_URL=http://auth-service:8002
+      - CINEMA_SERVICE_URL=http://cinema-service:8003
+      - SEATBOOKING_SERVICE_URL=http://seatbooking-service:8004
     depends_on:
       - auth-service
       - cinema-service
       - seatbooking-service
     networks:
       - cinema-network
-      
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${GATEWAY_PORT:-8000}/health"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # Auth Service
   auth-service:
     build: ./services/auth-service
     restart: unless-stopped
@@ -31,26 +32,24 @@ services:
     networks:
       - cinema-network
     healthcheck:
-      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:${AUTH_SERVICE_PORT:-8002}/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # Cinema Service
   cinema-service:
     build: ./services/cinema-service
     restart: unless-stopped
     env_file:
       - ./services/cinema-service/.env
     networks:
-      - cinema-network  
+      - cinema-network
     healthcheck:
-      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:${CINEMA_SERVICE_PORT:-8003}/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # Seat Booking Service
   seatbooking-service:
     build: ./services/seatbooking-service
     restart: unless-stopped
@@ -59,12 +58,11 @@ services:
     networks:
       - cinema-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${SEATBOOKING_SERVICE_PORT:-8004}/health"]
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8004/health').then(r => process.exit(r.ok ? 0 : 1))"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # Frontend
   cinema-frontend:
     build: ./cinema_frontend
     restart: unless-stopped
@@ -74,12 +72,7 @@ services:
       - cinema-network
     depends_on:
       - api-gateway
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
 networks:
   cinema-network:
-    external: true
+    driver: bridge

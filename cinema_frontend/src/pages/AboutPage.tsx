@@ -11,7 +11,7 @@ export default function AboutPage() {
           <div className="py-16 md:py-24">
             <div className="p-4">
               <div 
-                className="flex min-h-[480px] flex-col items-center justify-center gap-6 rounded-xl bg-cover bg-center bg-no-repeat p-4 md:gap-8"
+                className="flex min-h-[480px] flex-col items-center justify-center gap-6 rounded bg-cover bg-center bg-no-repeat p-4 md:gap-8"
                 style={{
                   backgroundImage: 'linear-gradient(rgba(16, 24, 34, 0.7) 0%, rgba(16, 24, 34, 0.9) 100%), url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2070")'
                 }}
@@ -36,18 +36,18 @@ export default function AboutPage() {
               </h1>
               
               {/* Developer Card */}
-              <div className="flex flex-col items-center gap-8 rounded-2xl border border-white/10 bg-gradient-to-b from-white/10 to-white/5 p-8 md:p-12">
+              <div className="flex flex-col items-center gap-8 rounded border border-white/10 bg-gradient-to-b from-white/10 to-white/5 p-8 md:p-12">
                 {/* Avatar with gold border */}
                 <div className="relative">
-                  <div className="w-40 h-40 md:w-52 md:h-52 rounded-full p-1 bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 shadow-lg shadow-yellow-500/30">
+                  <div className="w-40 h-40 md:w-52 md:h-52 rounded p-1 bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 shadow-lg shadow-yellow-500/30">
                     <img
                       src="https://res.cloudinary.com/dawxdwbjk/image/upload/v1757871265/chat/7be07d90-e172-4594-a31e-7243f853efe0/b26393f6-9c94-4d7f-ad07-8405841d351f.jpg"
                       alt="Developer"
-                      className="w-full h-full rounded-full object-cover border-4 border-gray-900"
+                      className="w-full h-full rounded object-cover border-4 border-gray-900"
                     />
                   </div>
                   {/* Decorative ring */}
-                  <div className="absolute inset-0 rounded-full border-2 border-yellow-400/30 animate-pulse" style={{ margin: '-8px' }}></div>
+                  <div className="absolute inset-0 rounded border-2 border-yellow-400/30 animate-pulse" style={{ margin: '-8px' }}></div>
                 </div>
 
                 {/* Developer Info */}
@@ -68,7 +68,7 @@ export default function AboutPage() {
                     {['React', 'TypeScript', 'Node.js', 'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Socket.IO', 'TailwindCSS'].map((skill) => (
                       <span 
                         key={skill}
-                        className="px-3 py-1 text-sm font-medium text-yellow-400 bg-yellow-400/10 border border-yellow-400/30 rounded-full"
+                        className="px-3 py-1 text-sm font-medium text-yellow-400 bg-yellow-400/10 border border-yellow-400/30 rounded"
                       >
                         {skill}
                       </span>
@@ -81,7 +81,7 @@ export default function AboutPage() {
                       href="https://www.facebook.com/phuoc.nguyen.351071"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors"
                     >
                       <Facebook size={20} />
                       <span className="text-sm font-medium">Facebook</span>
@@ -90,14 +90,14 @@ export default function AboutPage() {
                       href="https://github.com/Phuocsiucap"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded transition-colors"
                     >
                       <Github size={20} />
                       <span className="text-sm font-medium">GitHub</span>
                     </a>
                     <a
                       href="mailto:nguyenvanphuoc09112004@gmail.com"
-                      className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded transition-colors"
                     >
                       <Mail size={20} />
                       <span className="text-sm font-medium">Email</span>
@@ -109,15 +109,15 @@ export default function AboutPage() {
                 <div className="w-full border-t border-white/10 pt-8 mt-4">
                   <h3 className="text-white text-xl font-bold mb-4">Về Dự Án Cinephile</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
-                    <div className="bg-white/5 rounded-lg p-4">
+                    <div className="bg-white/5 rounded p-4">
                       <p className="text-yellow-400 font-bold text-2xl">5+</p>
                       <p className="text-white/60 text-sm">Microservices</p>
                     </div>
-                    <div className="bg-white/5 rounded-lg p-4">
+                    <div className="bg-white/5 rounded p-4">
                       <p className="text-yellow-400 font-bold text-2xl">Real-time</p>
                       <p className="text-white/60 text-sm">Socket.IO Integration</p>
                     </div>
-                    <div className="bg-white/5 rounded-lg p-4">
+                    <div className="bg-white/5 rounded p-4">
                       <p className="text-yellow-400 font-bold text-2xl">100%</p>
                       <p className="text-white/60 text-sm">Responsive Design</p>
                     </div>
@@ -138,7 +138,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="flex flex-1 flex-col gap-4 rounded-xl border border-white/10 bg-white/5 p-6 text-center items-center">
+              <div className="flex flex-1 flex-col gap-4 rounded border border-white/10 bg-white/5 p-6 text-center items-center">
                 <div className="text-red-500 text-4xl">
                   <Rocket size={40} />
                 </div>
@@ -149,7 +149,7 @@ export default function AboutPage() {
                   </p>
                 </div>
               </div>
-              <div className="flex flex-1 flex-col gap-4 rounded-xl border border-white/10 bg-white/5 p-6 text-center items-center">
+              <div className="flex flex-1 flex-col gap-4 rounded border border-white/10 bg-white/5 p-6 text-center items-center">
                 <div className="text-red-500 text-4xl">
                   <Eye size={40} />
                 </div>
@@ -160,7 +160,7 @@ export default function AboutPage() {
                   </p>
                 </div>
               </div>
-              <div className="flex flex-1 flex-col gap-4 rounded-xl border border-white/10 bg-white/5 p-6 text-center items-center">
+              <div className="flex flex-1 flex-col gap-4 rounded border border-white/10 bg-white/5 p-6 text-center items-center">
                 <div className="text-red-500 text-4xl">
                   <Heart size={40} />
                 </div>
@@ -224,19 +224,19 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="flex flex-col items-center gap-3 rounded-lg bg-white/5 p-4 text-center">
+              <div className="flex flex-col items-center gap-3 rounded bg-white/5 p-4 text-center">
                 <div className="text-red-500 text-3xl"><Film size={32} /></div>
                 <p className="text-white text-sm font-medium">Phim Mới Nhất</p>
               </div>
-              <div className="flex flex-col items-center gap-3 rounded-lg bg-white/5 p-4 text-center">
+              <div className="flex flex-col items-center gap-3 rounded bg-white/5 p-4 text-center">
                 <div className="text-red-500 text-3xl"><Armchair size={32} /></div>
                 <p className="text-white text-sm font-medium">Premium Seats</p>
               </div>
-              <div className="flex flex-col items-center gap-3 rounded-lg bg-white/5 p-4 text-center">
+              <div className="flex flex-col items-center gap-3 rounded bg-white/5 p-4 text-center">
                 <div className="text-red-500 text-3xl"><UtensilsCrossed size={32} /></div>
                 <p className="text-white text-sm font-medium">Delicious Food</p>
               </div>
-              <div className="flex flex-col items-center gap-3 rounded-lg bg-white/5 p-4 text-center">
+              <div className="flex flex-col items-center gap-3 rounded bg-white/5 p-4 text-center">
                 <div className="text-red-500 text-3xl"><Ticket size={32} /></div>
                 <p className="text-white text-sm font-medium">Easy Booking</p>
               </div>
@@ -245,14 +245,14 @@ export default function AboutPage() {
 
           {/* CTA Section */}
           <div className="py-16 text-center">
-            <div className="flex flex-col items-center gap-6 rounded-xl bg-red-500/10 p-10">
+            <div className="flex flex-col items-center gap-6 rounded bg-red-500/10 p-10">
               <h2 className="text-white text-3xl font-bold">Ready for an Amazing Experience?</h2>
               <p className="text-white/70 max-w-xl">
                 Come to Cinephile and immerse yourself in the magical world of cinema. Discover the latest blockbusters, classic films and much more.
               </p>
               <Link 
                 to="/"
-                className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-red-600 text-white text-base font-bold leading-normal tracking-wide transition-colors hover:bg-red-700"
+                className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded h-12 px-5 bg-red-600 text-white text-base font-bold leading-normal tracking-wide transition-colors hover:bg-red-700"
               >
                 <span>Explore Movies Now</span>
               </Link>

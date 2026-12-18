@@ -45,59 +45,87 @@ export interface ShowtimeUpdate {
   price?: number;
 }
 
+export interface AutoGenerateShowtimeRequest {
+  movie_ids?: string[];
+  cinema_ids?: string[];
+  start_date?: string;
+  days: number;
+  time_slots: string[];
+  base_price: number;
+}
+
+export interface AutoGenerateShowtimeResponse {
+  created_count: number;
+  skipped_conflicts: number;
+  message: string;
+}
+
 const SHOWTIME_API = '/showtimes';
 
 export const showtimeService = {
-  // Create new showtime
+  listShowtimes: async (filters?: {
+    cinema_id?: string;
+    movie_id?: string;
+    date?: string;
+    upcoming_only?: boolean;
+    limit?: number;
+  }): Promise<Showtime[]> => {
+    const params = new URLSearchParams();
+    if (filters?.cinema_id) params.append('cinema_id', filters.cinema_id);
+    if (filters?.movie_id) params.append('movie_id', filters.movie_id);
+    if (filters?.date) params.append('date', filters.date);
+    if (filters?.upcoming_only) params.append('upcoming_only', 'true');
+    if (filters?.limit) params.append('limit', filters.limit.toString());
+    const qs = params.toString();
+    return api.get<Showtime[]>(`${SHOWTIME_API}/${qs ? `?${qs}` : ''}`);
+  },
+
+  autoGenerateShowtimes: async (
+    payload: AutoGenerateShowtimeRequest
+  ): Promise<AutoGenerateShowtimeResponse> => {
+    return api.post<AutoGenerateShowtimeResponse>(`${SHOWTIME_API}/auto-generate`, payload);
+  },
+
   createShowtime: async (data: ShowtimeCreate): Promise<Showtime> => {
     return api.post<Showtime>(`${SHOWTIME_API}/`, data);
   },
 
-  // Get showtimes by movie (for admin - all times)
   getShowtimesByMovie: async (movieId: string): Promise<Showtime[]> => {
     return api.get<Showtime[]>(`${SHOWTIME_API}/movie/${movieId}`);
   },
 
-  // Get upcoming showtimes by movie (for user - within 1 month)
   getUpcomingShowtimesByMovie: async (movieId: string): Promise<Showtime[]> => {
     return api.get<Showtime[]>(`${SHOWTIME_API}/movie/${movieId}/upcoming`);
   },
 
-  // Get showtimes by cinema (for admin - all times)
   getShowtimesByCinema: async (cinemaId: string): Promise<Showtime[]> => {
     return api.get<Showtime[]>(`${SHOWTIME_API}/cinema/${cinemaId}`);
   },
 
-  // Get upcoming showtimes by cinema (for user - within 1 month)
   getUpcomingShowtimesByCinema: async (cinemaId: string): Promise<Showtime[]> => {
     return api.get<Showtime[]>(`${SHOWTIME_API}/cinema/${cinemaId}/upcoming`);
   },
 
-  // Get showtimes by room
   getShowtimesByRoom: async (roomId: string, startDate?: string, endDate?: string): Promise<Showtime[]> => {
     const params = new URLSearchParams();
     if (startDate) params.append('start_date', startDate);
     if (endDate) params.append('end_date', endDate);
-    const queryString = params.toString();
-    return api.get<Showtime[]>(`${SHOWTIME_API}/room/${roomId}${queryString ? `?${queryString}` : ''}`);
+    const qs = params.toString();
+    return api.get<Showtime[]>(`${SHOWTIME_API}/room/${roomId}${qs ? `?${qs}` : ''}`);
   },
 
-  // Get showtime by ID
   getShowtime: async (id: string): Promise<Showtime> => {
     return api.get<Showtime>(`${SHOWTIME_API}/${id}`);
   },
 
-  // Update showtime
   updateShowtime: async (id: string, data: ShowtimeUpdate): Promise<Showtime> => {
     return api.put<Showtime>(`${SHOWTIME_API}/${id}`, data);
   },
 
-  // Delete showtime
   deleteShowtime: async (id: string): Promise<void> => {
     return api.delete(`${SHOWTIME_API}/${id}`);
   },
 
-  // Get list of showtime seats with status (available/booked)
   getShowtimeSeats: async (showtimeId: string): Promise<SeatWithStatus[]> => {
     return api.get<SeatWithStatus[]>(`${SHOWTIME_API}/${showtimeId}/seats`);
   },

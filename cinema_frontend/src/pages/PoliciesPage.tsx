@@ -11,7 +11,7 @@ export default function PoliciesPage() {
           <div className="py-16 md:py-24">
             <div className="p-4">
               <div
-                className="flex min-h-[320px] flex-col items-center justify-center gap-6 rounded-xl bg-cover bg-center bg-no-repeat p-4 md:gap-8"
+                className="flex min-h-[320px] flex-col items-center justify-center gap-6 rounded bg-cover bg-center bg-no-repeat p-4 md:gap-8"
                 style={{
                   backgroundImage: 'linear-gradient(rgba(16, 24, 34, 0.7) 0%, rgba(16, 24, 34, 0.9) 100%), url("https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=2070")'
                 }}
@@ -35,7 +35,7 @@ export default function PoliciesPage() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Link
                   to="#terms"
-                  className="group flex flex-col gap-4 rounded-xl border border-white/10 bg-white/5 p-6 transition-all hover:border-white/20 hover:bg-white/10"
+                  className="group flex flex-col gap-4 rounded border border-white/10 bg-white/5 p-6 transition-all hover:border-white/20 hover:bg-white/10"
                 >
                   <div className="flex items-center gap-3">
                     <FileText className="w-6 h-6 text-red-500" />
@@ -48,7 +48,7 @@ export default function PoliciesPage() {
 
                 <Link
                   to="#privacy"
-                  className="group flex flex-col gap-4 rounded-xl border border-white/10 bg-white/5 p-6 transition-all hover:border-white/20 hover:bg-white/10"
+                  className="group flex flex-col gap-4 rounded border border-white/10 bg-white/5 p-6 transition-all hover:border-white/20 hover:bg-white/10"
                 >
                   <div className="flex items-center gap-3">
                     <Lock className="w-6 h-6 text-red-500" />
@@ -68,7 +68,7 @@ export default function PoliciesPage() {
                     <h2 className="text-white text-3xl font-bold">Terms of Service</h2>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-8">
+                  <div className="rounded border border-white/10 bg-white/5 p-8">
                     <div className="prose prose-invert max-w-none">
                       <h3 className="text-white text-xl font-semibold mb-4">1. Acceptance of Terms</h3>
                       <p className="text-white/70 mb-6">
@@ -105,7 +105,7 @@ export default function PoliciesPage() {
                     <h2 className="text-white text-3xl font-bold">Privacy Policy</h2>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-8">
+                  <div className="rounded border border-white/10 bg-white/5 p-8">
                     <div className="prose prose-invert max-w-none">
                       <h3 className="text-white text-xl font-semibold mb-4">1. Information Collection</h3>
                       <p className="text-white/70 mb-6">
@@ -140,7 +140,7 @@ export default function PoliciesPage() {
               </section>
 
               {/* Contact Info */}
-              <section className="rounded-xl border border-white/10 bg-white/5 p-8">
+              <section className="rounded border border-white/10 bg-white/5 p-8">
                 <div className="flex flex-col gap-6">
                   <div className="flex items-center gap-3">
                     <Shield className="w-8 h-8 text-red-500" />

@@ -1,6 +1,6 @@
 export function PromoBanner() {
     return (
-        <section className="w-full rounded-3xl overflow-hidden relative min-h-[400px] flex items-center">
+        <section className="w-full rounded overflow-hidden relative min-h-[400px] flex items-center">
             <div
                 className="absolute inset-0 bg-cover bg-center"
                 style={{
@@ -19,7 +19,7 @@ export function PromoBanner() {
                     Enhance your movie experience with our premium screens and sound systems.
                     Book tickets today and enjoy exclusive member benefits.
                 </p>
-                <button className="w-fit mt-2 flex items-center gap-2 rounded-full h-12 px-8 bg-white text-background-dark text-base font-bold tracking-wide hover:bg-primary transition-colors">
+                <button className="w-fit mt-2 flex items-center gap-2 rounded h-12 px-8 bg-white text-background-dark text-base font-bold tracking-wide hover:bg-primary transition-colors">
                     Learn More
                 </button>
             </div>

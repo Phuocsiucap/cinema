@@ -138,7 +138,7 @@ export function EditCinemaPage() {
             <p className="text-red-400 mb-4">Cinema not found</p>
             <button
               onClick={() => navigate('/admin/cinemas')}
-              className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg"
+              className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded"
             >
               Back to list
             </button>
@@ -167,7 +167,7 @@ export function EditCinemaPage() {
         {/* Page Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-pink-600/20 rounded-lg">
+            <div className="p-2 bg-pink-600/20 rounded">
               <Building2 size={28} className="text-pink-500" />
             </div>
             <h1 className="text-3xl font-bold text-white">Edit Cinema Information</h1>
@@ -177,14 +177,14 @@ export function EditCinemaPage() {
 
         {/* Error Alert */}
         {error && (
-          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/50 rounded-lg text-red-400">
+          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/50 rounded text-red-400">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
           {/* Cinema Details */}
-          <div className="bg-[#1a1a2e] border border-gray-800 rounded-xl p-6 mb-8">
+          <div className="bg-[#1a1a2e] border border-gray-800 rounded p-6 mb-8">
             <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
               <MapPin size={20} className="text-pink-500" />
               Thông tin rạp
@@ -201,7 +201,7 @@ export function EditCinemaPage() {
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
+                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
                   placeholder="VD: CGV Vincom Thủ Đức"
                 />
               </div>
@@ -216,7 +216,7 @@ export function EditCinemaPage() {
                   name="address"
                   value={formData.address}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
+                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
                   placeholder="VD: 216 Võ Văn Ngân"
                 />
               </div>
@@ -231,7 +231,7 @@ export function EditCinemaPage() {
                   name="city"
                   value={formData.city}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
+                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
                   placeholder="VD: Hồ Chí Minh"
                 />
               </div>
@@ -247,7 +247,7 @@ export function EditCinemaPage() {
                   value={formData.latitude}
                   onChange={handleInputChange}
                   step="any"
-                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
+                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
                   placeholder="VD: 10.8505"
                 />
               </div>
@@ -263,7 +263,7 @@ export function EditCinemaPage() {
                   value={formData.longitude}
                   onChange={handleInputChange}
                   step="any"
-                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
+                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
                   placeholder="VD: 106.7718"
                 />
               </div>
@@ -278,7 +278,7 @@ export function EditCinemaPage() {
                   value={formData.description}
                   onChange={handleInputChange}
                   rows={3}
-                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500 resize-none"
+                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500 resize-none"
                   placeholder="Mô tả về rạp chiếu phim..."
                 />
               </div>
@@ -300,13 +300,13 @@ export function EditCinemaPage() {
           </div>
 
           {/* Rooms Section */}
-          <div className="bg-[#1a1a2e] border border-gray-800 rounded-xl p-6 mb-8">
+          <div className="bg-[#1a1a2e] border border-gray-800 rounded p-6 mb-8">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-white">Phòng chiếu ({cinema.rooms.length})</h2>
               <button
                 type="button"
                 onClick={() => navigate(`/admin/cinemas/${cinemaId}/rooms/add`)}
-                className="px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-lg text-sm"
+                className="px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded text-sm"
               >
                 Add Room
               </button>
@@ -317,7 +317,7 @@ export function EditCinemaPage() {
                 {cinema.rooms.map(room => (
                   <div
                     key={room.id}
-                    className="bg-[#0f0f1a] border border-gray-700 rounded-lg p-4 hover:border-pink-500/50 transition-colors cursor-pointer"
+                    className="bg-[#0f0f1a] border border-gray-700 rounded p-4 hover:border-pink-500/50 transition-colors cursor-pointer"
                     onClick={() => navigate(`/admin/cinemas/${cinemaId}/rooms/${room.id}/edit`)}
                   >
                     <h3 className="font-medium text-white mb-2">{room.name}</h3>
@@ -335,14 +335,14 @@ export function EditCinemaPage() {
             <button
               type="button"
               onClick={() => navigate('/admin/cinemas')}
-              className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+              className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex items-center gap-2 px-8 py-3 bg-pink-600 hover:bg-pink-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-8 py-3 bg-pink-600 hover:bg-pink-500 text-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>

@@ -9,7 +9,7 @@ export function SocialButton({ icon, children, className = '', ...props }: Socia
   return (
     <button
       className={`
-        w-full py-3 px-4 rounded-lg font-medium
+        w-full py-3 px-4 rounded font-medium
         flex items-center justify-center gap-3
         bg-gray-900 border border-gray-700
         hover:bg-gray-800 text-white

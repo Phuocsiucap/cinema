@@ -64,77 +64,112 @@ async def get_revenue_comparison(db: AsyncSession, params: RevenueComparisonRequ
     
     # Dynamic joins and group by based on comparison_type
     if params.comparison_type == 'cinema':
+        agg_subq = (
+            select(
+                CinemaRoom.cinema_id,
+                func.sum(SeatBooking.price).label('revenue'),
+                func.count(SeatBooking.id).label('tickets_sold'),
+                func.count(func.distinct(Showtime.id)).label('shows_count'),
+                func.avg(SeatBooking.price).label('avg_ticket_price')
+            )
+            .select_from(CinemaRoom)
+            .join(Showtime, CinemaRoom.id == Showtime.room_id)
+            .join(SeatBooking, Showtime.id == SeatBooking.showtime_id)
+            .join(Booking, and_(
+                SeatBooking.booking_id == Booking.id,
+                Booking.status == 'CONFIRMED',
+                Booking.created_at.between(start_date, end_date)
+            ))
+            .group_by(CinemaRoom.cinema_id)
+            .subquery()
+        )
+        
         query = (select(
                 Cinema.id,
                 Cinema.name,
                 Cinema.city,
                 func.count(func.distinct(CinemaRoom.id)).label('total_rooms'),
-                func.coalesce(func.sum(SeatBooking.price), 0).label('revenue'),
-                func.count(SeatBooking.id).label('tickets_sold'),
-                func.count(func.distinct(Showtime.id)).label('shows_count'),
-                func.coalesce(func.avg(SeatBooking.price), 0).label('avg_ticket_price')
+                func.coalesce(agg_subq.c.revenue, 0).label('revenue'),
+                func.coalesce(agg_subq.c.tickets_sold, 0).label('tickets_sold'),
+                func.coalesce(agg_subq.c.shows_count, 0).label('shows_count'),
+                func.coalesce(agg_subq.c.avg_ticket_price, 0).label('avg_ticket_price')
             ).select_from(Cinema)
-                .join(CinemaRoom, Cinema.id == CinemaRoom.cinema_id)
-                .outerjoin(Showtime, CinemaRoom.id == Showtime.room_id)
-                .outerjoin(SeatBooking, and_(
-                    Showtime.id == SeatBooking.showtime_id,
-                    SeatBooking.booking_id.in_(
-                        select(Booking.id).where(and_(
-                            Booking.status == 'CONFIRMED',
-                            Booking.created_at.between(start_date, end_date)
-                        ))
-                    )
-                ))
-                .group_by(Cinema.id, Cinema.name, Cinema.city)
+                .outerjoin(CinemaRoom, Cinema.id == CinemaRoom.cinema_id)
+                .outerjoin(agg_subq, Cinema.id == agg_subq.c.cinema_id)
+                .group_by(
+                    Cinema.id, Cinema.name, Cinema.city, 
+                    agg_subq.c.revenue, agg_subq.c.tickets_sold, 
+                    agg_subq.c.shows_count, agg_subq.c.avg_ticket_price
+                )
                 .order_by(text("revenue DESC"))
                 .limit(params.limit))
+                
     elif params.comparison_type == 'room':
+        agg_subq = (
+            select(
+                Showtime.room_id,
+                func.sum(SeatBooking.price).label('revenue'),
+                func.count(SeatBooking.id).label('tickets_sold'),
+                func.count(func.distinct(Showtime.id)).label('shows_count'),
+                func.avg(SeatBooking.price).label('avg_ticket_price')
+            )
+            .select_from(Showtime)
+            .join(SeatBooking, Showtime.id == SeatBooking.showtime_id)
+            .join(Booking, and_(
+                SeatBooking.booking_id == Booking.id,
+                Booking.status == 'CONFIRMED',
+                Booking.created_at.between(start_date, end_date)
+            ))
+            .group_by(Showtime.room_id)
+            .subquery()
+        )
+        
         query = (select(
                 CinemaRoom.id,
                 CinemaRoom.name,
                 Cinema.name.label('cinema_name'),
                 CinemaRoom.seat_count,
-                func.coalesce(func.sum(SeatBooking.price), 0).label('revenue'),
-                func.count(SeatBooking.id).label('tickets_sold'),
-                func.count(func.distinct(Showtime.id)).label('shows_count'),
-                func.coalesce(func.avg(SeatBooking.price), 0).label('avg_ticket_price')
+                func.coalesce(agg_subq.c.revenue, 0).label('revenue'),
+                func.coalesce(agg_subq.c.tickets_sold, 0).label('tickets_sold'),
+                func.coalesce(agg_subq.c.shows_count, 0).label('shows_count'),
+                func.coalesce(agg_subq.c.avg_ticket_price, 0).label('avg_ticket_price')
             ).select_from(CinemaRoom)
                 .join(Cinema, CinemaRoom.cinema_id == Cinema.id)
-                .outerjoin(Showtime, CinemaRoom.id == Showtime.room_id)
-                .outerjoin(SeatBooking, and_(
-                    Showtime.id == SeatBooking.showtime_id,
-                    SeatBooking.booking_id.in_(
-                        select(Booking.id).where(and_(
-                            Booking.status == 'CONFIRMED',
-                            Booking.created_at.between(start_date, end_date)
-                        ))
-                    )
-                ))
-                .group_by(CinemaRoom.id, CinemaRoom.name, Cinema.name, CinemaRoom.seat_count)
+                .outerjoin(agg_subq, CinemaRoom.id == agg_subq.c.room_id)
                 .order_by(text("revenue DESC"))
                 .limit(params.limit))
+                
     elif params.comparison_type == 'movie':
+        agg_subq = (
+            select(
+                Showtime.movie_id,
+                func.sum(SeatBooking.price).label('revenue'),
+                func.count(SeatBooking.id).label('tickets_sold'),
+                func.count(func.distinct(Showtime.id)).label('shows_count'),
+                func.avg(SeatBooking.price).label('avg_ticket_price')
+            )
+            .select_from(Showtime)
+            .join(SeatBooking, Showtime.id == SeatBooking.showtime_id)
+            .join(Booking, and_(
+                SeatBooking.booking_id == Booking.id,
+                Booking.status == 'CONFIRMED',
+                Booking.created_at.between(start_date, end_date)
+            ))
+            .group_by(Showtime.movie_id)
+            .subquery()
+        )
+        
         query = (select(
                 Movie.id,
                 Movie.title,
                 Movie.genre,
                 Movie.rating,
-                func.coalesce(func.sum(SeatBooking.price), 0).label('revenue'),
-                func.count(SeatBooking.id).label('tickets_sold'),
-                func.count(func.distinct(Showtime.id)).label('shows_count'),
-                func.coalesce(func.avg(SeatBooking.price), 0).label('avg_ticket_price')
+                func.coalesce(agg_subq.c.revenue, 0).label('revenue'),
+                func.coalesce(agg_subq.c.tickets_sold, 0).label('tickets_sold'),
+                func.coalesce(agg_subq.c.shows_count, 0).label('shows_count'),
+                func.coalesce(agg_subq.c.avg_ticket_price, 0).label('avg_ticket_price')
             ).select_from(Movie)
-                .outerjoin(Showtime, Movie.id == Showtime.movie_id)
-                .outerjoin(SeatBooking, and_(
-                    Showtime.id == SeatBooking.showtime_id,
-                    SeatBooking.booking_id.in_(
-                        select(Booking.id).where(and_(
-                            Booking.status == 'CONFIRMED',
-                            Booking.created_at.between(start_date, end_date)
-                        ))
-                    )
-                ))
-                .group_by(Movie.id, Movie.title, Movie.genre, Movie.rating)
+                .outerjoin(agg_subq, Movie.id == agg_subq.c.movie_id)
                 .order_by(text("revenue DESC"))
                 .limit(params.limit))
     else:

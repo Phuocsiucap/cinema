@@ -81,7 +81,7 @@ export function RevenueDetailModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-gray-900 border border-gray-700 rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
+            <div className="bg-gray-900 border border-gray-700 rounded shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
 
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-800">
@@ -193,13 +193,13 @@ export function RevenueDetailModal({
                                     doc.save(`revenue_detail_${data.entity_id}_${new Date().toISOString().split('T')[0]}.pdf`);
                                 }
                             }}
-                            className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm"
+                            className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm"
                         >
                             Export
                         </button>
                         <button
                             onClick={onClose}
-                            className="p-2 hover:bg-gray-800 rounded-full text-gray-400 hover:text-white transition-colors"
+                            className="p-2 hover:bg-gray-800 rounded text-gray-400 hover:text-white transition-colors"
                         >
                             <X size={20} />
                         </button>
@@ -218,7 +218,7 @@ export function RevenueDetailModal({
                             <p>{error}</p>
                             <button
                                 onClick={fetchDetail}
-                                className="mt-4 px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 text-white transition-colors"
+                                className="mt-4 px-4 py-2 bg-gray-800 rounded hover:bg-gray-700 text-white transition-colors"
                             >
                                 Retry
                             </button>
@@ -227,7 +227,7 @@ export function RevenueDetailModal({
                         <div className="space-y-6">
                             {/* Summary Stats */}
                             <div className="grid grid-cols-2 gap-4">
-                                <div className="bg-gray-800/50 p-4 rounded-lg border border-gray-700/50">
+                                <div className="bg-gray-800/50 p-4 rounded border border-gray-700/50">
                                     <div className="flex items-center gap-2 text-gray-400 mb-1">
                                         <DollarSign size={16} className="text-blue-400" />
                                         Total Revenue
@@ -236,7 +236,7 @@ export function RevenueDetailModal({
                                         {formatCurrency(data.total_revenue)}
                                     </div>
                                 </div>
-                                <div className="bg-gray-800/50 p-4 rounded-lg border border-gray-700/50">
+                                <div className="bg-gray-800/50 p-4 rounded border border-gray-700/50">
                                     <div className="flex items-center gap-2 text-gray-400 mb-1">
                                         <Ticket size={16} className="text-purple-400" />
                                         Total Tickets
@@ -248,7 +248,7 @@ export function RevenueDetailModal({
                             </div>
 
                             {/* Chart */}
-                            <div ref={chartRef} className="h-[400px] w-full bg-white rounded-xl p-4 border border-gray-300">
+                            <div ref={chartRef} className="h-[400px] w-full bg-white rounded p-4 border border-gray-300">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <ComposedChart data={data.data}>
                                         <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />

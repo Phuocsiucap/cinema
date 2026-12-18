@@ -73,35 +73,32 @@ const TrailerModal = ({ isOpen, onClose, trailerUrl, movieTitle }: TrailerModalP
       
       {/* Modal Content */}
       <div 
-        className="relative w-[80vw] h-[80vh] bg-black rounded-lg overflow-hidden shadow-2xl"
+        className="relative w-[80vw] h-[80vh] bg-gray-950 border border-gray-800 rounded overflow-hidden shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center 
-                     bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
-          aria-label="Đóng"
-        >
-          <svg 
-            xmlns="http://www.w3.org/2000/svg" 
-            className="h-6 w-6" 
-            fill="none" 
-            viewBox="0 0 24 24" 
-            stroke="currentColor"
+        {/* Header Bar */}
+        <div className="flex items-center justify-between px-4 py-3 bg-gray-900 border-b border-gray-800 shrink-0">
+          <h3 className="text-white font-semibold truncate">{movieTitle} — Official Trailer</h3>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 flex items-center justify-center bg-gray-800 hover:bg-gray-700 rounded text-white transition-colors"
+            aria-label="Đóng"
           >
-            <path 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              strokeWidth={2} 
-              d="M6 18L18 6M6 6l12 12" 
-            />
-          </svg>
-        </button>
-
-        {/* Title */}
-        <div className="absolute top-4 left-4 z-10 bg-black/50 px-4 py-2 rounded-lg">
-          <h3 className="text-white font-semibold">{movieTitle}</h3>
+            <svg 
+              xmlns="http://www.w3.org/2000/svg" 
+              className="h-5 w-5" 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={2} 
+                d="M6 18L18 6M6 6l12 12" 
+              />
+            </svg>
+          </button>
         </div>
 
         {/* YouTube Iframe */}
@@ -109,7 +106,7 @@ const TrailerModal = ({ isOpen, onClose, trailerUrl, movieTitle }: TrailerModalP
           <iframe
             src={embedUrl}
             title={`${movieTitle} - Trailer`}
-            className="w-full h-full"
+            className="w-full flex-1"
             frameBorder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen

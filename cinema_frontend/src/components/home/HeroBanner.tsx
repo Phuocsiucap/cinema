@@ -126,7 +126,7 @@ export function HeroBanner() {
           </p>
           <Link
             to={slide.link}
-            className="inline-flex items-center px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-lg transition-colors"
+            className="inline-flex items-center px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded transition-colors"
           >
             BOOK NOW
           </Link>
@@ -136,13 +136,13 @@ export function HeroBanner() {
       {/* Navigation Arrows */}
       <button
         onClick={goToPrev}
-        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/30 hover:bg-black/50 rounded-full flex items-center justify-center text-white transition-colors"
+        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/30 hover:bg-black/50 rounded flex items-center justify-center text-white transition-colors"
       >
         <ChevronLeft size={24} />
       </button>
       <button
         onClick={goToNext}
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/30 hover:bg-black/50 rounded-full flex items-center justify-center text-white transition-colors"
+        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/30 hover:bg-black/50 rounded flex items-center justify-center text-white transition-colors"
       >
         <ChevronRight size={24} />
       </button>
@@ -153,7 +153,7 @@ export function HeroBanner() {
           <button
             key={index}
             onClick={() => goToSlide(index)}
-            className={`w-2 h-2 rounded-full transition-all ${
+            className={`w-2 h-2 rounded transition-all ${
               index === currentSlide
                 ? 'w-6 bg-white'
                 : 'bg-white/50 hover:bg-white/70'

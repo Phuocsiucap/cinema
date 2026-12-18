@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { 
   Search, 
@@ -42,14 +43,12 @@ const VERIFIED_OPTIONS = [
 export function UsersPage() {
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+  
   const [error, setError] = useState<string | null>(null);
   
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalUsers, setTotalUsers] = useState(0);
-  const totalPages = Math.ceil(totalUsers / ITEMS_PER_PAGE);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -80,46 +79,30 @@ export function UsersPage() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const fetchUsers = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
+  const { data, isLoading, error: queryError } = useQuery({
+    queryKey: ['admin_users', { currentPage, debouncedSearch, roleFilter, statusFilter, verifiedFilter }],
+    queryFn: async () => {
       const filters: UserFilters = {};
       
-      if (debouncedSearch) {
-        filters.search = debouncedSearch;
-      }
-      if (roleFilter) {
-        filters.role = roleFilter as 'customer' | 'admin' | 'seller';
-      }
-      if (statusFilter) {
-        filters.is_active = statusFilter === 'true';
-      }
-      if (verifiedFilter) {
-        filters.is_verified = verifiedFilter === 'true';
-      }
+      if (debouncedSearch) filters.search = debouncedSearch;
+      if (roleFilter) filters.role = roleFilter as 'customer' | 'admin' | 'seller';
+      if (statusFilter) filters.is_active = statusFilter === 'true';
+      if (verifiedFilter) filters.is_verified = verifiedFilter === 'true';
 
       const skip = (currentPage - 1) * ITEMS_PER_PAGE;
-      const result: PaginatedUsers = await userService.getUsers(skip, ITEMS_PER_PAGE, filters);
-      
-      setUsers(result.users);
-      setTotalUsers(result.total);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch users');
-    } finally {
-      setIsLoading(false);
+      return await userService.getUsers(skip, ITEMS_PER_PAGE, filters);
     }
-  }, [currentPage, debouncedSearch, roleFilter, statusFilter, verifiedFilter]);
+  });
 
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+  const users = data?.users || [];
+  const totalUsers = data?.total || 0;
+  const totalPages = Math.ceil(totalUsers / ITEMS_PER_PAGE);
+  const displayError = error || (queryError instanceof Error ? queryError.message : null);
 
   const handleActivate = async (user: User) => {
     try {
       await userService.updateUser(user.id, { is_active: true });
-      fetchUsers();
+      queryClient.invalidateQueries({ queryKey: ['admin_users'] });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to activate user');
     }
@@ -137,10 +120,9 @@ export function UsersPage() {
 
     setIsDeleting(true);
     try {
-      // Instead of deleting, deactivate the user
       await userService.updateUser(deleteModal.user.id, { is_active: false });
       setDeleteModal({ isOpen: false, user: null });
-      fetchUsers();
+      queryClient.invalidateQueries({ queryKey: ['admin_users'] });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to deactivate user');
     } finally {
@@ -152,19 +134,19 @@ export function UsersPage() {
     switch (role) {
       case 'admin':
         return (
-          <span className="inline-flex items-center rounded-full bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-400">
+          <span className="inline-flex items-center rounded bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-400">
             Admin
           </span>
         );
       case 'seller':
         return (
-          <span className="inline-flex items-center rounded-full bg-yellow-500/20 px-3 py-1 text-xs font-medium text-yellow-400">
+          <span className="inline-flex items-center rounded bg-yellow-500/20 px-3 py-1 text-xs font-medium text-yellow-400">
             Seller
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center rounded-full bg-gray-500/20 px-3 py-1 text-xs font-medium text-gray-400">
+          <span className="inline-flex items-center rounded bg-gray-500/20 px-3 py-1 text-xs font-medium text-gray-400">
             Customer
           </span>
         );
@@ -173,11 +155,11 @@ export function UsersPage() {
 
   const getStatusBadge = (isActive: boolean) => {
     return isActive ? (
-      <span className="inline-flex items-center rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">
+      <span className="inline-flex items-center rounded bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">
         Active
       </span>
     ) : (
-      <span className="inline-flex items-center rounded-full bg-red-500/20 px-3 py-1 text-xs font-medium text-red-400">
+      <span className="inline-flex items-center rounded bg-red-500/20 px-3 py-1 text-xs font-medium text-red-400">
         Inactive
       </span>
     );
@@ -226,7 +208,7 @@ export function UsersPage() {
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage === 1}
-            className="flex items-center justify-center h-8 w-8 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center justify-center h-8 w-8 rounded hover:bg-white/10 text-gray-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronLeft size={20} />
           </button>
@@ -236,7 +218,7 @@ export function UsersPage() {
               <button
                 key={index}
                 onClick={() => setCurrentPage(page)}
-                className={`flex items-center justify-center h-8 w-8 rounded-lg text-sm transition-colors ${
+                className={`flex items-center justify-center h-8 w-8 rounded text-sm transition-colors ${
                   currentPage === page
                     ? 'bg-red-600 text-white font-bold'
                     : 'hover:bg-white/10 text-gray-400 hover:text-white'
@@ -254,7 +236,7 @@ export function UsersPage() {
           <button
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
-            className="flex items-center justify-center h-8 w-8 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center justify-center h-8 w-8 rounded hover:bg-white/10 text-gray-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronRight size={20} />
           </button>
@@ -275,9 +257,9 @@ export function UsersPage() {
           </div>
 
           {/* Error Message */}
-          {error && (
-            <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 text-red-400">
-              {error}
+          {displayError && (
+            <div className="bg-red-500/20 border border-red-500/50 rounded p-4 text-red-400">
+              {displayError}
             </div>
           )}
 
@@ -286,7 +268,7 @@ export function UsersPage() {
             {/* Search Bar */}
             <div className="w-full">
               <label className="flex flex-col h-12 w-full">
-                <div className="flex w-full flex-1 items-stretch rounded-lg h-full bg-white/5 border border-white/10 focus-within:border-red-500">
+                <div className="flex w-full flex-1 items-stretch rounded h-full bg-white/5 border border-white/10 focus-within:border-red-500">
                   <div className="text-gray-400 flex items-center justify-center pl-4">
                     <Search size={20} />
                   </div>
@@ -319,7 +301,7 @@ export function UsersPage() {
                     setShowStatusDropdown(false);
                     setShowVerifiedDropdown(false);
                   }}
-                  className={`flex h-8 items-center justify-center gap-2 rounded-lg border pl-3 pr-2 transition-colors ${
+                  className={`flex h-8 items-center justify-center gap-2 rounded border pl-3 pr-2 transition-colors ${
                     roleFilter
                       ? 'bg-red-600/20 border-red-500 text-red-400'
                       : 'bg-white/5 border-white/10 hover:border-white/20 text-gray-300'
@@ -331,7 +313,7 @@ export function UsersPage() {
                   <ChevronDown size={16} />
                 </button>
                 {showRoleDropdown && (
-                  <div className="absolute z-10 mt-1 w-40 rounded-lg bg-gray-800 border border-white/10 shadow-xl overflow-hidden">
+                  <div className="absolute z-10 mt-1 w-40 rounded bg-gray-800 border border-white/10 shadow-xl overflow-hidden">
                     {ROLE_OPTIONS.map((option) => (
                       <button
                         key={option.value}
@@ -359,7 +341,7 @@ export function UsersPage() {
                     setShowRoleDropdown(false);
                     setShowVerifiedDropdown(false);
                   }}
-                  className={`flex h-8 items-center justify-center gap-2 rounded-lg border pl-3 pr-2 transition-colors ${
+                  className={`flex h-8 items-center justify-center gap-2 rounded border pl-3 pr-2 transition-colors ${
                     statusFilter
                       ? 'bg-red-600/20 border-red-500 text-red-400'
                       : 'bg-white/5 border-white/10 hover:border-white/20 text-gray-300'
@@ -371,7 +353,7 @@ export function UsersPage() {
                   <ChevronDown size={16} />
                 </button>
                 {showStatusDropdown && (
-                  <div className="absolute z-10 mt-1 w-40 rounded-lg bg-gray-800 border border-white/10 shadow-xl overflow-hidden">
+                  <div className="absolute z-10 mt-1 w-40 rounded bg-gray-800 border border-white/10 shadow-xl overflow-hidden">
                     {STATUS_OPTIONS.map((option) => (
                       <button
                         key={option.value}
@@ -399,7 +381,7 @@ export function UsersPage() {
                     setShowRoleDropdown(false);
                     setShowStatusDropdown(false);
                   }}
-                  className={`flex h-8 items-center justify-center gap-2 rounded-lg border pl-3 pr-2 transition-colors ${
+                  className={`flex h-8 items-center justify-center gap-2 rounded border pl-3 pr-2 transition-colors ${
                     verifiedFilter
                       ? 'bg-red-600/20 border-red-500 text-red-400'
                       : 'bg-white/5 border-white/10 hover:border-white/20 text-gray-300'
@@ -411,7 +393,7 @@ export function UsersPage() {
                   <ChevronDown size={16} />
                 </button>
                 {showVerifiedDropdown && (
-                  <div className="absolute z-10 mt-1 w-40 rounded-lg bg-gray-800 border border-white/10 shadow-xl overflow-hidden">
+                  <div className="absolute z-10 mt-1 w-40 rounded bg-gray-800 border border-white/10 shadow-xl overflow-hidden">
                     {VERIFIED_OPTIONS.map((option) => (
                       <button
                         key={option.value}
@@ -435,7 +417,7 @@ export function UsersPage() {
               {hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="flex h-8 items-center justify-center gap-1 rounded-lg bg-white/5 border border-white/10 hover:border-red-500 px-3 text-gray-300 hover:text-red-400 transition-colors"
+                  className="flex h-8 items-center justify-center gap-1 rounded bg-white/5 border border-white/10 hover:border-red-500 px-3 text-gray-300 hover:text-red-400 transition-colors"
                 >
                   <X size={14} />
                   <span className="text-sm font-medium">Clear</span>
@@ -465,7 +447,7 @@ export function UsersPage() {
               </div>
             ) : (
               <>
-                <div className="overflow-hidden rounded-lg border border-white/10 bg-white/5">
+                <div className="overflow-x-auto rounded border border-white/10 bg-white/5">
                   <table className="w-full">
                     <thead className="border-b border-b-white/10">
                       <tr className="bg-white/5">
@@ -501,13 +483,13 @@ export function UsersPage() {
                                 <img
                                   src={user.avatar_url}
                                   alt={user.full_name}
-                                  className="w-10 h-10 rounded-full object-cover"
+                                  className="w-10 h-10 rounded object-cover"
                                   onError={(e) => {
                                     (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.full_name)}&background=dc2626&color=fff`;
                                   }}
                                 />
                               ) : (
-                                <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white font-bold">
+                                <div className="w-10 h-10 rounded bg-red-600 flex items-center justify-center text-white font-bold">
                                   {user.full_name.charAt(0).toUpperCase()}
                                 </div>
                               )}
@@ -535,7 +517,7 @@ export function UsersPage() {
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => navigate(`/admin/users/edit/${user.id}`)}
-                                className="p-1.5 rounded-md text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+                                className="p-1.5 rounded text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
                                 title="Edit user"
                               >
                                 <Edit2 size={18} />
@@ -544,7 +526,7 @@ export function UsersPage() {
                               {user.is_active ? (
                                 <button
                                   onClick={() => setDeleteModal({ isOpen: true, user })}
-                                  className="p-1.5 rounded-md text-gray-400 hover:bg-red-500/20 hover:text-red-400 transition-colors"
+                                  className="p-1.5 rounded text-gray-400 hover:bg-red-500/20 hover:text-red-400 transition-colors"
                                   title="Deactivate user"
                                 >
                                   <Ban size={18} />
@@ -552,7 +534,7 @@ export function UsersPage() {
                               ) : (
                                 <button
                                   onClick={() => handleActivate(user)}
-                                  className="p-1.5 rounded-md text-gray-400 hover:bg-green-500/20 hover:text-green-400 transition-colors"
+                                  className="p-1.5 rounded text-gray-400 hover:bg-green-500/20 hover:text-green-400 transition-colors"
                                   title="Activate user"
                                 >
                                   <Users size={18} />

@@ -23,7 +23,7 @@ export function Input({ label, error, type, className = '', ...props }: InputPro
           className={`
             w-full px-4 py-3 
             bg-gray-900 border border-gray-700 
-            rounded-lg text-white placeholder-gray-500
+            rounded text-white placeholder-gray-500
             focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent
             transition-all duration-200
             ${error ? 'border-red-500' : ''}

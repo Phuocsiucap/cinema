@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router-dom';
 import { 
   Film, 
   Search, 
@@ -13,36 +14,32 @@ import type { Movie } from '../types/movie';
 import { GENRE_OPTIONS, STATUS_OPTIONS } from '../types/movie';
 
 export function MoviesPage() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [searchParams] = useSearchParams();
+  const initialStatus = (searchParams.get('status') as 'upcoming' | 'now_showing' | 'closed' | null) || '';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState<'upcoming' | 'now_showing' | 'closed' | ''>('');
+  const [selectedStatus, setSelectedStatus] = useState<'upcoming' | 'now_showing' | 'closed' | ''>(initialStatus);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(0);
 
   useEffect(() => {
-    loadMovies();
-  }, [searchQuery, selectedGenre, selectedStatus, page]);
+    const paramStatus = (searchParams.get('status') as 'upcoming' | 'now_showing' | 'closed' | null) || '';
+    setSelectedStatus(paramStatus);
+    setPage(1);
+  }, [searchParams]);
 
-  const loadMovies = async () => {
-    setIsLoading(true);
-    try {
-      const response = await movieService.getMovies({
-        search: searchQuery || undefined,
-        genre: selectedGenre || undefined,
-        status: (selectedStatus as any) || undefined,
-        page,
-        size: 12,
-      });
-      setMovies(response.items);
-      setTotalPages(Math.ceil(response.total_count / 12));
-    } catch (err) {
-      console.error('Failed to load movies:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { data, isLoading } = useQuery({
+    queryKey: ['movies', { searchQuery, selectedGenre, selectedStatus, page }],
+    queryFn: () => movieService.getMovies({
+      search: searchQuery || undefined,
+      genre: selectedGenre || undefined,
+      status: (selectedStatus as any) || undefined,
+      page,
+      size: 12,
+    })
+  });
+
+  const movies = data?.items || [];
+  const totalPages = data ? Math.ceil(data.total_count / 12) : 0;
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -84,7 +81,7 @@ export function MoviesPage() {
                   setPage(1);
                 }}
                 placeholder="Search movies..."
-                className="w-full pl-10 pr-4 py-3 bg-gray-900 border border-gray-800 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full pl-10 pr-4 py-3 bg-gray-900 border border-gray-800 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
 
@@ -97,7 +94,7 @@ export function MoviesPage() {
                   setSelectedGenre(e.target.value);
                   setPage(1);
                 }}
-                className="w-full px-4 py-2 bg-gray-900 border border-gray-800 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full px-4 py-2 bg-gray-900 border border-gray-800 rounded text-white focus:outline-none focus:ring-2 focus:ring-red-500"
               >
                 <option value="">All Genres</option>
                 {GENRE_OPTIONS.map((genre) => (
@@ -117,7 +114,7 @@ export function MoviesPage() {
                   setSelectedStatus(e.target.value as any);
                   setPage(1);
                 }}
-                className="w-full px-4 py-2 bg-gray-900 border border-gray-800 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full px-4 py-2 bg-gray-900 border border-gray-800 rounded text-white focus:outline-none focus:ring-2 focus:ring-red-500"
               >
                 <option value="">All</option>
                 {STATUS_OPTIONS.map((status) => (
@@ -138,7 +135,7 @@ export function MoviesPage() {
                   setSelectedStatus('');
                   setPage(1);
                 }}
-                className="w-full px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors"
+                className="w-full px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded transition-colors"
               >
                 Clear Filters
               </button>
@@ -168,7 +165,7 @@ export function MoviesPage() {
                       to={`/movie/${movie.id}`}
                       className="group"
                     >
-                      <div className="relative overflow-hidden rounded-lg bg-gray-800 aspect-[2/3] mb-3">
+                      <div className="relative overflow-hidden rounded bg-gray-800 aspect-[2/3] mb-3">
                         {movie.poster_url ? (
                           <img
                             src={movie.poster_url}
@@ -187,7 +184,7 @@ export function MoviesPage() {
                           </span>
                         </div>
                         <div className="absolute top-3 right-3">
-                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${badge.bg} ${badge.text}`}>
+                          <span className={`px-3 py-1 rounded text-xs font-medium ${badge.bg} ${badge.text}`}>
                             {badge.label}
                           </span>
                         </div>
@@ -228,7 +225,7 @@ export function MoviesPage() {
                   <button
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
-                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg disabled:opacity-50"
+                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded disabled:opacity-50"
                   >
                     Previous
                   </button>
@@ -236,7 +233,7 @@ export function MoviesPage() {
                     <button
                       key={p}
                       onClick={() => setPage(p)}
-                      className={`px-4 py-2 rounded-lg transition-colors ${
+                      className={`px-4 py-2 rounded transition-colors ${
                         page === p
                           ? 'bg-red-600 text-white'
                           : 'bg-gray-800 hover:bg-gray-700 text-white'
@@ -248,7 +245,7 @@ export function MoviesPage() {
                   <button
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
-                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg disabled:opacity-50"
+                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded disabled:opacity-50"
                   >
                     Sau
                   </button>

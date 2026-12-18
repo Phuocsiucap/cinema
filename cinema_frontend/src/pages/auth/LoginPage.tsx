@@ -1,97 +1,36 @@
-import { useState, type FormEvent, useEffect, useRef } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../../components/layouts/AuthLayout';
-import { Input, Button, Divider } from '../../components/ui';
-import { GoogleOAuthProvider } from '@react-oauth/google';
-import { OAuthButtons } from '../../components/auth/OAuthButtons';
+import { Button, Input } from '../../components/ui';
 import { useAuth } from '../../contexts/AuthContext';
-
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { user, login, loginWithGithubCode, isLoading, error, clearError } = useAuth();
-  const githubCodeProcessed = useRef(false);
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-  });
-  const [formErrors, setFormErrors] = useState({
-    email: '',
-    password: '',
-  });
+  const { user, login, isLoading, error, clearError } = useAuth();
 
-  // Check for login message
-  useEffect(() => {
-    const loginMessage = localStorage.getItem('loginMessage');
-    if (loginMessage) {
-      alert(loginMessage);
-      localStorage.removeItem('loginMessage');
-    }
-  }, []);
+  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [formErrors, setFormErrors] = useState({ email: '', password: '' });
 
-  // Navigate when user is authenticated
   useEffect(() => {
     if (user && !isLoading) {
-      navigate('/');
+      navigate(user.role?.toLowerCase() === 'admin' ? '/admin' : '/');
     }
   }, [user, isLoading, navigate]);
-
-  // Handle GitHub OAuth callback
-  useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    const code = searchParams.get('code');
-
-    if (code && !githubCodeProcessed.current) {
-      console.log("Detect GitHub Code:", code);
-      githubCodeProcessed.current = true;
-
-      const executeGithubLogin = async () => {
-        try {
-          await loginWithGithubCode(code);
-          window.history.replaceState({}, document.title, window.location.pathname);
-        } catch (error: any) {
-          console.error('Lỗi login GitHub:', error);
-          alert('Đăng nhập thất bại: ' + (error.message || "Unknown error"));
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      };
-
-      executeGithubLogin();
-    }
-  }, [loginWithGithubCode, navigate]);
 
   const validateForm = () => {
     const errors = { email: '', password: '' };
-    let isValid = true;
-
+    let valid = true;
     if (!formData.email) {
-      errors.email = 'Email is required';
-      isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      errors.email = 'Please enter a valid email';
-      isValid = false;
+      errors.email = 'Vui lòng nhập email';
+      valid = false;
     }
-
     if (!formData.password) {
-      errors.password = 'Password is required';
-      isValid = false;
+      errors.password = 'Vui lòng nhập mật khẩu';
+      valid = false;
     }
-
     setFormErrors(errors);
-    return isValid;
+    return valid;
   };
-
-  // Handle redirect after login
-  useEffect(() => {
-    if (user && !isLoading) {
-      if (user.role && user.role.toLowerCase() === 'admin') {
-        navigate('/admin');
-      } else {
-        navigate('/');
-      }
-    }
-  }, [user, isLoading, navigate]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -99,76 +38,52 @@ export function LoginPage() {
     if (!validateForm()) return;
     try {
       await login(formData);
-    } catch { }
-  };
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    if (formErrors[field as keyof typeof formErrors]) {
-      setFormErrors(prev => ({ ...prev, [field]: '' }));
+    } catch {
+      // Handled by AuthContext
     }
   };
 
   return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <AuthLayout title="Welcome back" subtitle="Log in to your account">
-        <OAuthButtons mode="login" />
+    <AuthLayout title="Chào mừng trở lại" subtitle="Đăng nhập tài khoản để đặt vé nhanh chóng">
+      {error && (
+        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/40 rounded text-red-400 text-sm">
+          {error}
+        </div>
+      )}
 
-        <Divider text="or continue with email" />
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input
+          label="Email"
+          type="email"
+          placeholder="ban@example.com"
+          value={formData.email}
+          onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+          error={formErrors.email}
+          autoComplete="email"
+        />
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400 text-sm">
-            {error}
-          </div>
-        )}
+        <Input
+          label="Mật khẩu"
+          type="password"
+          placeholder="Nhập mật khẩu"
+          value={formData.password}
+          onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
+          error={formErrors.password}
+          autoComplete="current-password"
+        />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Email"
-            type="email"
-            placeholder="youremail@email.com"
-            value={formData.email}
-            onChange={(e) => handleInputChange('email', e.target.value)}
-            error={formErrors.email}
-            autoComplete="email"
-          />
+        <Button type="submit" variant="primary" isLoading={isLoading}>
+          Đăng nhập
+        </Button>
+      </form>
 
-          <Input
-            label="Password"
-            type="password"
-            placeholder="Enter your password"
-            value={formData.password}
-            onChange={(e) => handleInputChange('password', e.target.value)}
-            error={formErrors.password}
-            autoComplete="current-password"
-          />
-
-          <div className="flex justify-end">
-            <Link to="/forgot-password" className="text-sm text-green-400 hover:text-green-300 transition-colors">
-              Forgot password?
-            </Link>
-          </div>
-
-          <Button type="submit" variant="primary" isLoading={isLoading}>
-            Log in
-          </Button>
-        </form>
-
-        <p className="mt-6 text-xs text-gray-500 text-center">
-          By logging in, you agree to the{' '}
-          <Link to="/terms" className="text-gray-400 hover:text-white underline">Terms of Service</Link>
-          {' '}and our{' '}
-          <Link to="/privacy" className="text-gray-400 hover:text-white underline">Privacy Policy</Link>.
-        </p>
-
-        <p className="mt-8 text-center text-gray-400">
-          Don't have an account?{' '}
-          <Link to="/register" className="text-green-400 hover:text-green-300 font-medium transition-colors">
-            Sign up
-          </Link>
-        </p>
-      </AuthLayout>
-    </GoogleOAuthProvider>
+      <p className="mt-6 text-center text-gray-400 text-sm">
+        Chưa có tài khoản?{' '}
+        <Link to="/register" className="text-red-400 hover:text-red-300 font-medium">
+          Đăng ký ngay
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }
 

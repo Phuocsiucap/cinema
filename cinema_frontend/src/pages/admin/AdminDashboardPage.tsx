@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { 
   Film, 
@@ -23,7 +24,17 @@ import type { DashboardStats, TransformedTopMovie, TransformedRecentBooking } fr
 
 export function AdminDashboardPage() {
   const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
-  const [stats, setStats] = useState<DashboardStats>({
+  const [selectedBooking, setSelectedBooking] = useState<TransformedRecentBooking | null>(null);
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const { data, isLoading, error: queryError } = useQuery({
+    queryKey: ['admin_dashboard'],
+    queryFn: () => dashboardService.getDashboard(false),
+    staleTime: 30_000,
+  });
+
+  const stats = data?.stats || {
     totalMovies: 0,
     totalCinemas: 0,
     totalUsers: 0,
@@ -35,41 +46,23 @@ export function AdminDashboardPage() {
     newCinemasThisMonth: 0,
     newUsersThisMonth: 0,
     newTicketsThisMonth: 0,
-  });
-  const [recentBookings, setRecentBookings] = useState<TransformedRecentBooking[]>([]);
-  const [topMovies, setTopMovies] = useState<TransformedTopMovie[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [selectedBooking, setSelectedBooking] = useState<TransformedRecentBooking | null>(null);
-  const [isDataLoaded, setIsDataLoaded] = useState(false);
+  };
 
-  const loadDashboardData = async (isRefresh = false) => {
-    // Nếu dữ liệu đã load và không phải refresh thì không load lại
-    if (isDataLoaded && !isRefresh) return;
-    
-    setIsLoading(true);
-    setError(null);
-    
+  const topMovies = data?.topMovies || [];
+  const recentBookings = data?.recentBookings || [];
+  const error = queryError instanceof Error ? queryError.message : null;
+
+  const queryClient = useQueryClient();
+
+  const handleRefresh = async () => {
     try {
-      const data = await dashboardService.getDashboard();
-      setStats(data.stats);
-      setTopMovies(data.topMovies);
-      setRecentBookings(data.recentBookings);
-      setIsDataLoaded(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
+      setIsRefreshing(true);
+      const fresh = await dashboardService.getDashboard(true);
+      queryClient.setQueryData(['admin_dashboard'], fresh);
     } finally {
-      setIsLoading(false);
+      setIsRefreshing(false);
     }
   };
-
-  const handleRefresh = () => {
-    loadDashboardData(true);
-  };
-
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
@@ -162,7 +155,7 @@ export function AdminDashboardPage() {
       value: formatNumber(stats.totalTickets),
       icon: Ticket,
       color: 'bg-orange-500',
-      link: '/admin/bookings',
+      link: '/admin/tickets',
       change: `+${stats.newTicketsThisMonth}`,
       changeType: stats.newTicketsThisMonth > 0 ? 'up' : 'down',
     },
@@ -180,17 +173,17 @@ export function AdminDashboardPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsQRScannerOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded transition-colors"
             >
               <QrCode size={18} />
               Scan Ticket
             </button>
             <button
               onClick={handleRefresh}
-              disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors disabled:opacity-50"
+              disabled={isLoading || isRefreshing}
+              className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded transition-colors disabled:opacity-50"
             >
-              <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
+              <RefreshCw size={18} className={isLoading || isRefreshing ? 'animate-spin' : ''} />
               Refresh
             </button>
           </div>
@@ -198,7 +191,7 @@ export function AdminDashboardPage() {
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 text-red-400">
+          <div className="bg-red-500/10 border border-red-500/30 rounded p-4 text-red-400">
             {error}
           </div>
         )}
@@ -216,10 +209,10 @@ export function AdminDashboardPage() {
             <Link
               key={index}
               to={stat.link}
-              className="bg-[#1a1a1a] border border-gray-800 rounded-xl p-5 hover:border-gray-700 transition-colors group"
+              className="bg-[#1a1a1a] border border-gray-800 rounded p-5 hover:border-gray-700 transition-colors group"
             >
               <div className="flex items-start justify-between">
-                <div className={`p-3 rounded-lg ${stat.color}`}>
+                <div className={`p-3 rounded ${stat.color}`}>
                   <stat.icon size={24} className="text-white" />
                 </div>
                 <div className={`flex items-center gap-1 text-sm ${
@@ -243,7 +236,7 @@ export function AdminDashboardPage() {
 
         {/* Revenue Card */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 bg-[#1a1a1a] border border-gray-800 rounded-xl p-6">
+          <div className="lg:col-span-2 bg-[#1a1a1a] border border-gray-800 rounded p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-lg font-semibold text-white">Revenue</h2>
@@ -290,7 +283,7 @@ export function AdminDashboardPage() {
           </div>
 
           {/* Top Movies */}
-          <div className="bg-[#1a1a1a] border border-gray-800 rounded-xl p-6">
+          <div className="bg-[#1a1a1a] border border-gray-800 rounded p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-white">Top Movies</h2>
               <Link to="/admin/movies" className="text-red-500 hover:text-red-400 text-sm">
@@ -324,14 +317,14 @@ export function AdminDashboardPage() {
         </div>
 
         {/* Recent Bookings */}
-        <div className="bg-[#1a1a1a] border border-gray-800 rounded-xl">
+        <div className="bg-[#1a1a1a] border border-gray-800 rounded">
           <div className="flex items-center justify-between p-6 border-b border-gray-800">
             <div>
               <h2 className="text-lg font-semibold text-white">Recent Bookings</h2>
               <p className="text-gray-400 text-sm">Latest transactions</p>
             </div>
             <Link 
-              to="/admin/bookings"
+              to="/admin/tickets"
               className="text-red-500 hover:text-red-400 text-sm flex items-center gap-1"
             >
               View all
@@ -375,7 +368,7 @@ export function AdminDashboardPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(booking.status)}`}>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${getStatusColor(booking.status)}`}>
                           {getStatusText(booking.status)}
                         </span>
                       </td>
@@ -385,7 +378,7 @@ export function AdminDashboardPage() {
                       <td className="px-6 py-4">
                         <button 
                           onClick={() => setSelectedBooking(booking)}
-                          className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                          className="p-2 hover:bg-gray-700 rounded transition-colors"
                         >
                           <Eye size={16} className="text-gray-400 hover:text-white" />
                         </button>
@@ -402,9 +395,9 @@ export function AdminDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Link
             to="/admin/movies/add"
-            className="flex items-center gap-4 bg-[#1a1a1a] border border-gray-800 rounded-xl p-4 hover:border-red-500/50 hover:bg-red-500/5 transition-all group"
+            className="flex items-center gap-4 bg-[#1a1a1a] border border-gray-800 rounded p-4 hover:border-red-500/50 hover:bg-red-500/5 transition-all group"
           >
-            <div className="p-3 bg-red-500/20 rounded-lg group-hover:bg-red-500/30">
+            <div className="p-3 bg-red-500/20 rounded group-hover:bg-red-500/30">
               <Film size={24} className="text-red-500" />
             </div>
             <div>
@@ -415,9 +408,9 @@ export function AdminDashboardPage() {
           
           <Link
             to="/admin/cinemas/add"
-            className="flex items-center gap-4 bg-[#1a1a1a] border border-gray-800 rounded-xl p-4 hover:border-purple-500/50 hover:bg-purple-500/5 transition-all group"
+            className="flex items-center gap-4 bg-[#1a1a1a] border border-gray-800 rounded p-4 hover:border-purple-500/50 hover:bg-purple-500/5 transition-all group"
           >
-            <div className="p-3 bg-purple-500/20 rounded-lg group-hover:bg-purple-500/30">
+            <div className="p-3 bg-purple-500/20 rounded group-hover:bg-purple-500/30">
               <Building2 size={24} className="text-purple-500" />
             </div>
             <div>
@@ -428,9 +421,9 @@ export function AdminDashboardPage() {
           
           <Link
             to="/admin/showtimes"
-            className="flex items-center gap-4 bg-[#1a1a1a] border border-gray-800 rounded-xl p-4 hover:border-green-500/50 hover:bg-green-500/5 transition-all group"
+            className="flex items-center gap-4 bg-[#1a1a1a] border border-gray-800 rounded p-4 hover:border-green-500/50 hover:bg-green-500/5 transition-all group"
           >
-            <div className="p-3 bg-green-500/20 rounded-lg group-hover:bg-green-500/30">
+            <div className="p-3 bg-green-500/20 rounded group-hover:bg-green-500/30">
               <Clock size={24} className="text-green-500" />
             </div>
             <div>
@@ -441,9 +434,9 @@ export function AdminDashboardPage() {
           
           <Link
             to="/admin/users"
-            className="flex items-center gap-4 bg-[#1a1a1a] border border-gray-800 rounded-xl p-4 hover:border-blue-500/50 hover:bg-blue-500/5 transition-all group"
+            className="flex items-center gap-4 bg-[#1a1a1a] border border-gray-800 rounded p-4 hover:border-blue-500/50 hover:bg-blue-500/5 transition-all group"
           >
-            <div className="p-3 bg-blue-500/20 rounded-lg group-hover:bg-blue-500/30">
+            <div className="p-3 bg-blue-500/20 rounded group-hover:bg-blue-500/30">
               <Users size={24} className="text-blue-500" />
             </div>
             <div>
@@ -463,7 +456,7 @@ export function AdminDashboardPage() {
           onClick={() => setSelectedBooking(null)}
         >
           <div 
-            className="bg-gray-900 rounded-2xl max-w-md w-full mx-4 border border-gray-700"
+            className="bg-gray-900 rounded max-w-md w-full mx-4 border border-gray-700"
             onClick={e => e.stopPropagation()}
           >
             {/* Header */}
@@ -471,7 +464,7 @@ export function AdminDashboardPage() {
               <h2 className="text-xl font-bold text-white">Booking Details</h2>
               <button
                 onClick={() => setSelectedBooking(null)}
-                className="p-2 hover:bg-gray-800 rounded-full text-gray-400 hover:text-white transition-colors"
+                className="p-2 hover:bg-gray-800 rounded text-gray-400 hover:text-white transition-colors"
               >
                 <X size={20} />
               </button>
@@ -480,7 +473,7 @@ export function AdminDashboardPage() {
             {/* Content */}
             <div className="p-6 space-y-4">
               {/* Booking ID */}
-              <div className="bg-gray-800/50 rounded-lg p-3">
+              <div className="bg-gray-800/50 rounded p-3">
                 <span className="text-gray-400 text-sm block mb-1">Booking ID</span>
                 <span className="text-white font-mono text-sm break-all">{selectedBooking.id}</span>
               </div>
@@ -493,7 +486,7 @@ export function AdminDashboardPage() {
                 </div>
                 <div>
                       <span className="text-gray-400 text-sm block mb-1">Status</span>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(selectedBooking.status)}`}>
+                  <span className={`px-2 py-1 rounded text-xs font-medium ${getStatusColor(selectedBooking.status)}`}>
                     {getStatusText(selectedBooking.status)}
                   </span>
                 </div>
@@ -506,7 +499,7 @@ export function AdminDashboardPage() {
                   {selectedBooking.seats.split(', ').map((seat, index) => (
                     <span 
                       key={index}
-                      className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-lg text-sm font-medium"
+                      className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded text-sm font-medium"
                     >
                       {seat}
                     </span>
@@ -515,7 +508,7 @@ export function AdminDashboardPage() {
               </div>
 
               {/* Booking Time */}
-              <div className="bg-gray-800/50 rounded-lg p-3">
+              <div className="bg-gray-800/50 rounded p-3">
                 <span className="text-gray-400 text-sm block mb-1">Booking Time</span>
                 <div className="flex items-center gap-2 text-white">
                   <Calendar size={16} className="text-gray-400" />
@@ -524,7 +517,7 @@ export function AdminDashboardPage() {
               </div>
 
               {/* Final Amount */}
-              <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4">
+              <div className="bg-green-500/10 border border-green-500/20 rounded p-4">
                 <span className="text-gray-400 text-sm block mb-1">Final Amount</span>
                 <span className="text-green-400 text-2xl font-bold">{formatPrice(selectedBooking.amount)}</span>
               </div>
@@ -534,14 +527,14 @@ export function AdminDashboardPage() {
             <div className="p-6 pt-0 space-y-3">
               <Link
                 to={`/admin/tickets?search=${selectedBooking.id}`}
-                className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded transition-colors flex items-center justify-center gap-2"
               >
                 <Eye size={18} />
                 View Full Details
               </Link>
               <button
                 onClick={() => setSelectedBooking(null)}
-                className="w-full py-3 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors"
+                className="w-full py-3 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded transition-colors"
               >
                 Close
               </button>

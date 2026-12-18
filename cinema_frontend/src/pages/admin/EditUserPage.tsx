@@ -154,13 +154,13 @@ export function EditUserPage() {
                 <img
                   src={originalUser.avatar_url}
                   alt={originalUser.full_name}
-                  className="w-16 h-16 rounded-full object-cover border-2 border-gray-700"
+                  className="w-16 h-16 rounded object-cover border-2 border-gray-700"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(originalUser.full_name)}&background=dc2626&color=fff&size=64`;
                   }}
                 />
               ) : (
-                <div className="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center text-white text-2xl font-bold">
+                <div className="w-16 h-16 rounded bg-red-600 flex items-center justify-center text-white text-2xl font-bold">
                   {originalUser.full_name.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -171,7 +171,7 @@ export function EditUserPage() {
             </div>
             <button
               onClick={() => navigate('/admin/users')}
-              className="flex items-center gap-2 px-4 py-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-colors"
             >
               <ArrowLeft size={18} />
               Back
@@ -180,12 +180,12 @@ export function EditUserPage() {
 
           {/* Messages */}
           {error && (
-            <div className="mb-6 bg-red-500/20 border border-red-500/50 rounded-lg p-4 text-red-400">
+            <div className="mb-6 bg-red-500/20 border border-red-500/50 rounded p-4 text-red-400">
               {error}
             </div>
           )}
           {success && (
-            <div className="mb-6 bg-green-500/20 border border-green-500/50 rounded-lg p-4 text-green-400">
+            <div className="mb-6 bg-green-500/20 border border-green-500/50 rounded p-4 text-green-400">
               {success}
             </div>
           )}
@@ -193,7 +193,7 @@ export function EditUserPage() {
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Basic Info Card */}
-            <div className="bg-white/5 border border-white/10 rounded-xl p-6">
+            <div className="bg-white/5 border border-white/10 rounded p-6">
               <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <User size={20} className="text-red-500" />
                 Basic Information
@@ -210,7 +210,7 @@ export function EditUserPage() {
                     value={formData.full_name}
                     onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                     required
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                     placeholder="Enter full name"
                   />
                 </div>
@@ -225,7 +225,7 @@ export function EditUserPage() {
                     type="email"
                     value={originalUser.email}
                     disabled
-                    className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-gray-400 cursor-not-allowed"
+                    className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded text-gray-400 cursor-not-allowed"
                   />
                 </div>
 
@@ -239,7 +239,7 @@ export function EditUserPage() {
                     type="tel"
                     value={formData.phone_number}
                     onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                     placeholder="+84 xxx xxx xxx"
                   />
                 </div>
@@ -253,7 +253,7 @@ export function EditUserPage() {
                     type="url"
                     value={formData.avatar_url}
                     onChange={(e) => setFormData({ ...formData, avatar_url: e.target.value })}
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                     placeholder="https://example.com/avatar.jpg"
                   />
                 </div>
@@ -261,7 +261,7 @@ export function EditUserPage() {
             </div>
 
             {/* Role & Permissions Card */}
-            <div className="bg-white/5 border border-white/10 rounded-xl p-6">
+            <div className="bg-white/5 border border-white/10 rounded p-6">
               <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <Shield size={20} className="text-red-500" />
                 Role & Permissions
@@ -278,7 +278,7 @@ export function EditUserPage() {
                       key={option.value}
                       type="button"
                       onClick={() => setFormData({ ...formData, role: option.value as 'customer' | 'admin' | 'seller' })}
-                      className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                      className={`px-4 py-2 rounded font-medium transition-all ${
                         formData.role === option.value
                           ? `${option.color} ring-2 ring-offset-2 ring-offset-gray-900 ring-current`
                           : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
@@ -293,7 +293,7 @@ export function EditUserPage() {
               {/* Status Toggles */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Active Status */}
-                <div className="flex items-center justify-between p-4 bg-gray-800/50 rounded-lg">
+                <div className="flex items-center justify-between p-4 bg-gray-800/50 rounded">
                   <div className="flex items-center gap-3">
                     {formData.is_active ? (
                       <CheckCircle size={24} className="text-green-500" />
@@ -310,12 +310,12 @@ export function EditUserPage() {
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
-                    className={`relative w-14 h-7 rounded-full transition-colors ${
+                    className={`relative w-14 h-7 rounded transition-colors ${
                       formData.is_active ? 'bg-green-500' : 'bg-gray-600'
                     }`}
                   >
                     <span
-                      className={`absolute top-1 w-5 h-5 bg-white rounded-full transition-transform ${
+                      className={`absolute top-1 w-5 h-5 bg-white rounded transition-transform ${
                         formData.is_active ? 'left-8' : 'left-1'
                       }`}
                     />
@@ -323,7 +323,7 @@ export function EditUserPage() {
                 </div>
 
                 {/* Verified Status */}
-                <div className="flex items-center justify-between p-4 bg-gray-800/50 rounded-lg">
+                <div className="flex items-center justify-between p-4 bg-gray-800/50 rounded">
                   <div className="flex items-center gap-3">
                     {formData.is_verified ? (
                       <CheckCircle size={24} className="text-blue-500" />
@@ -340,12 +340,12 @@ export function EditUserPage() {
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, is_verified: !formData.is_verified })}
-                    className={`relative w-14 h-7 rounded-full transition-colors ${
+                    className={`relative w-14 h-7 rounded transition-colors ${
                       formData.is_verified ? 'bg-blue-500' : 'bg-gray-600'
                     }`}
                   >
                     <span
-                      className={`absolute top-1 w-5 h-5 bg-white rounded-full transition-transform ${
+                      className={`absolute top-1 w-5 h-5 bg-white rounded transition-transform ${
                         formData.is_verified ? 'left-8' : 'left-1'
                       }`}
                     />
@@ -359,14 +359,14 @@ export function EditUserPage() {
               <button
                 type="button"
                 onClick={() => navigate('/admin/users')}
-                className="px-6 py-3 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                className="px-6 py-3 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? (
                   <>

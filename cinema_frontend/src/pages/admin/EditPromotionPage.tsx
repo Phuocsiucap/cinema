@@ -197,10 +197,10 @@ export function EditPromotionPage() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="max-w-4xl mx-auto">
-          <div className="bg-gray-900 rounded-lg border border-gray-800 p-6 space-y-6">
+          <div className="bg-gray-900 rounded border border-gray-800 p-6 space-y-6">
             {/* Error Message */}
             {error && (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 text-red-400">
+              <div className="bg-red-500/10 border border-red-500/30 rounded p-4 text-red-400">
                 {error}
               </div>
             )}
@@ -216,7 +216,7 @@ export function EditPromotionPage() {
                   name="title"
                   value={formData.title}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                   required
                 />
               </div>
@@ -230,7 +230,7 @@ export function EditPromotionPage() {
                   value={formData.description}
                   onChange={handleInputChange}
                   rows={3}
-                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600 resize-none"
+                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600 resize-none"
                 />
               </div>
 
@@ -245,7 +245,7 @@ export function EditPromotionPage() {
                     name="code"
                     value={formData.code}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white uppercase focus:outline-none focus:border-gray-600"
+                    className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white uppercase focus:outline-none focus:border-gray-600"
                     required
                   />
                 </div>
@@ -259,7 +259,7 @@ export function EditPromotionPage() {
                   name="discount_type"
                   value={formData.discount_type}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                   required
                 >
                   <option value="PERCENTAGE">Percentage (%)</option>
@@ -284,7 +284,7 @@ export function EditPromotionPage() {
                     onChange={handleInputChange}
                     min="0"
                     step="0.01"
-                    className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                    className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                     required
                   />
                 </div>
@@ -300,7 +300,7 @@ export function EditPromotionPage() {
                   value={formData.min_purchase || ''}
                   onChange={handleInputChange}
                   min="0"
-                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                 />
               </div>
 
@@ -314,7 +314,7 @@ export function EditPromotionPage() {
                   value={formData.max_discount || ''}
                   onChange={handleInputChange}
                   min="0"
-                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                 />
               </div>
 
@@ -328,7 +328,7 @@ export function EditPromotionPage() {
                   value={formData.usage_limit || ''}
                   onChange={handleInputChange}
                   min="0"
-                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                 />
               </div>
             </div>
@@ -346,7 +346,7 @@ export function EditPromotionPage() {
                     name="start_date"
                     value={formData.start_date || ''}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                    className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                   />
                 </div>
               </div>
@@ -362,7 +362,7 @@ export function EditPromotionPage() {
                     name="end_date"
                     value={formData.end_date || ''}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                    className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                   />
                 </div>
               </div>
@@ -378,7 +378,7 @@ export function EditPromotionPage() {
                 name="banner_url"
                 value={formData.banner_url || ''}
                 onChange={handleInputChange}
-                className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
               />
             </div>
 
@@ -396,7 +396,7 @@ export function EditPromotionPage() {
                     name="applicable_to"
                     value={formData.applicable_to}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                    className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                   >
                     <option value="ALL">🎯 All (Movies, Tickets, Combos)</option>
                     <option value="MOVIES">🎬 Movies Only</option>
@@ -418,7 +418,7 @@ export function EditPromotionPage() {
                     value={formData.min_tickets || 1}
                     onChange={handleInputChange}
                     min="1"
-                    className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-gray-600"
+                    className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white focus:outline-none focus:border-gray-600"
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     Minimum number of tickets required
@@ -427,7 +427,7 @@ export function EditPromotionPage() {
               </div>
 
               {formData.applicable_to !== 'ALL' && (
-                <div className="mt-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                <div className="mt-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded">
                   <label className="block text-sm font-medium text-blue-300 mb-2">
                     🎯 {formData.applicable_to === 'MOVIES' ? 'Select Movies' : 'Specific IDs'} (Optional)
                   </label>
@@ -442,7 +442,7 @@ export function EditPromotionPage() {
                           placeholder="Search movies..."
                           value={movieSearchQuery}
                           onChange={(e) => setMovieSearchQuery(e.target.value)}
-                          className="w-full pl-10 pr-10 py-2.5 bg-gray-800 border border-blue-500/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
+                          className="w-full pl-10 pr-10 py-2.5 bg-gray-800 border border-blue-500/30 rounded text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
                         />
                         {isSearchingMovies && (
                           <Loader2 size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 animate-spin" />
@@ -461,7 +461,7 @@ export function EditPromotionPage() {
                         
                         {/* Search Results Dropdown */}
                         {movieSearchResults.length > 0 && (
-                          <div className="absolute z-20 w-full mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                          <div className="absolute z-20 w-full mt-2 bg-gray-800 border border-gray-700 rounded shadow-xl max-h-60 overflow-y-auto">
                             {movieSearchResults.map((movie) => (
                               <button
                                 key={movie.id}
@@ -491,7 +491,7 @@ export function EditPromotionPage() {
                           {selectedMovies.map((movie) => (
                             <div
                               key={movie.id}
-                              className="flex items-center gap-3 p-2 bg-gray-800 rounded-lg"
+                              className="flex items-center gap-3 p-2 bg-gray-800 rounded"
                             >
                               {movie.poster_url && (
                                 <img
@@ -527,7 +527,7 @@ export function EditPromotionPage() {
                             const items = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
                             setFormData(prev => ({ ...prev, applicable_items: items }));
                           }}
-                          className="w-full px-4 py-2.5 bg-gray-800 border border-blue-500/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
+                          className="w-full px-4 py-2.5 bg-gray-800 border border-blue-500/30 rounded text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
                         />
                       </div>
                       
@@ -537,7 +537,7 @@ export function EditPromotionPage() {
                           {formData.applicable_items.map((itemId, index) => (
                             <div
                               key={index}
-                              className="flex items-center justify-between p-2 bg-gray-800 rounded-lg"
+                              className="flex items-center justify-between p-2 bg-gray-800 rounded"
                             >
                               <div className="flex items-center gap-2">
                                 {formData.applicable_to === 'COMBOS' ? (
@@ -596,7 +596,7 @@ export function EditPromotionPage() {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-6 py-2.5 bg-red-600 hover:bg-red-700 disabled:bg-red-600/50 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+                className="px-6 py-2.5 bg-red-600 hover:bg-red-700 disabled:bg-red-600/50 text-white font-medium rounded transition-colors flex items-center gap-2"
               >
                 {isSaving && <Loader2 size={18} className="animate-spin" />}
                 Save Changes
@@ -604,7 +604,7 @@ export function EditPromotionPage() {
               <button
                 type="button"
                 onClick={() => navigate('/admin/promotions')}
-                className="px-6 py-2.5 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors"
+                className="px-6 py-2.5 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded transition-colors"
               >
                 Cancel
               </button>

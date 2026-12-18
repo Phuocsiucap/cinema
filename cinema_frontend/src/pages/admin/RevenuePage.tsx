@@ -248,7 +248,7 @@ export function RevenuePage() {
       <AdminLayout>
         <div className="p-8">
           <div className="max-w-7xl mx-auto">
-            <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 text-red-400">
+            <div className="bg-red-500/20 border border-red-500/50 rounded p-4 text-red-400">
               {error}
             </div>
           </div>
@@ -269,7 +269,7 @@ export function RevenuePage() {
             </div>
             <button
               onClick={handleDownloadReport}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors font-medium"
+              className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded transition-colors font-medium"
             >
               <Download size={18} />
               Download Report (PDF)
@@ -277,17 +277,17 @@ export function RevenuePage() {
           </div>
 
           {/* Filters Control Panel */}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 md:p-6 space-y-4">
+          <div className="bg-gray-900 border border-gray-800 rounded p-4 md:p-6 space-y-4">
             <div className="flex flex-wrap gap-4 items-center justify-between">
 
               <div className="flex flex-wrap gap-4 items-center">
                 {/* Period Type */}
-                <div className="flex bg-gray-800 p-1 rounded-lg">
+                <div className="flex bg-gray-800 p-1 rounded">
                   {(['day', 'month', 'year'] as const).map((type) => (
                     <button
                       key={type}
                       onClick={() => handlePeriodTypeChange(type)}
-                      className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${periodType === type
+                      className={`px-4 py-2 rounded text-sm font-medium transition-all ${periodType === type
                         ? 'bg-blue-600 text-white'
                         : 'text-gray-400 hover:text-white'
                         }`}
@@ -301,7 +301,7 @@ export function RevenuePage() {
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value as any)}
-                  className="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500"
+                  className="bg-gray-800 border border-gray-700 rounded px-4 py-2 text-white focus:outline-none focus:border-blue-500"
                 >
                   <option value="cinema">By Cinemas</option>
                   <option value="room">By Rooms</option>
@@ -314,7 +314,7 @@ export function RevenuePage() {
                   <select
                     value={limit}
                     onChange={(e) => setLimit(Number(e.target.value))}
-                    className="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                    className="bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-blue-500"
                   >
                     <option value={5}>5</option>
                     <option value={10}>10</option>
@@ -325,7 +325,7 @@ export function RevenuePage() {
               </div>
 
               {/* Date Range */}
-              <div className="flex gap-2 items-center bg-gray-800 px-3 py-2 rounded-lg border border-gray-700">
+              <div className="flex gap-2 items-center bg-gray-800 px-3 py-2 rounded border border-gray-700">
                 <input
                   type="date"
                   value={dateRange.start}
@@ -347,7 +347,7 @@ export function RevenuePage() {
           {revenueData && revenueData.data.length > 0 && (
             <div className="grid grid-cols-1 gap-8">
               {/* Bar Chart */}
-              <div className="bg-white border border-gray-300 rounded-xl p-6">
+              <div className="bg-white border border-gray-300 rounded p-6">
                 <h3 className="text-black text-lg font-semibold mb-6 flex items-center gap-2">
                   <BarChartIcon size={20} className="text-blue-500" />
                   Revenue Comparison
@@ -379,7 +379,7 @@ export function RevenuePage() {
               </div>
 
               {/* Pie Chart */}
-              <div className="bg-white border border-gray-300 rounded-xl p-6">
+              <div className="bg-white border border-gray-300 rounded p-6">
                 <h3 className="text-black text-lg font-semibold mb-6 flex items-center gap-2">
                   <PieChartIcon size={20} className="text-green-500" />
                   Revenue Distribution
@@ -413,7 +413,7 @@ export function RevenuePage() {
           )}
 
           {/* Detailed Table */}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+          <div className="bg-gray-900 border border-gray-800 rounded overflow-hidden">
             <div className="p-6 border-b border-gray-800">
               <h3 className="text-white text-lg font-semibold flex items-center gap-2">
                 <TableIcon size={20} className="text-purple-500" />

@@ -238,7 +238,7 @@ export function Header() {
           />
 
           {/* Modal Content */}
-          <div className="relative w-full max-w-3xl bg-surface-dark border border-border-dark rounded-2xl shadow-2xl overflow-hidden">
+          <div className="relative w-full max-w-3xl bg-surface-dark border border-border-dark rounded shadow-2xl overflow-hidden">
             {/* Search Input */}
             <div className="p-6 border-b border-border-dark">
               <div className="relative">
@@ -251,7 +251,7 @@ export function Header() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search for movies..."
                   autoFocus
-                  className="w-full h-14 bg-background-dark rounded-xl pl-12 pr-12 text-white placeholder-text-muted border border-transparent focus:border-primary focus:ring-0 transition-all outline-none text-lg"
+                  className="w-full h-14 bg-background-dark rounded pl-12 pr-12 text-white placeholder-text-muted border border-transparent focus:border-primary focus:ring-0 transition-all outline-none text-lg"
                 />
                 {searchQuery && (
                   <button
@@ -281,14 +281,14 @@ export function Header() {
                       onClick={() => handleMovieClick(movie.id)}
                       className="group cursor-pointer"
                     >
-                      <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-background-dark">
+                      <div className="relative aspect-[2/3] overflow-hidden rounded bg-background-dark">
                         <img
                           src={movie.poster_url || 'https://via.placeholder.com/300x450'}
                           alt={movie.title}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                         />
                         {movie.imdb_rating && (
-                          <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1">
+                          <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm px-2 py-1 rounded flex items-center gap-1">
                             <span className="material-symbols-outlined text-yellow-400 text-[14px]">star</span>
                             <span className="text-white text-xs font-bold">{movie.imdb_rating.toFixed(1)}</span>
                           </div>

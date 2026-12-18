@@ -18,9 +18,9 @@ const ProgressBar = ({ current, total, className = '', showText = true }: Progre
           <span>{current}/{total}</span>
         </div>
       )}
-      <div className="w-full bg-gray-700 rounded-full h-2">
+      <div className="w-full bg-gray-700 rounded h-2">
         <div
-          className={`h-2 rounded-full transition-all duration-300 ${
+          className={`h-2 rounded transition-all duration-300 ${
             percentage >= 100
               ? 'bg-red-500'
               : percentage >= 80

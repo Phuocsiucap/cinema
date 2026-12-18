@@ -1,19 +1,32 @@
-from fastapi import APIRouter, Request, Depends
 import os
-from app.routes.baseRequest import verify_jwt, verify_admin, proxy
+from fastapi import APIRouter, Depends, Request
+from app.routes.baseRequest import proxy, verify_admin
 
 router = APIRouter()
 CINEMA_SERVICE = os.getenv("CINEMA_SERVICE_URL", "http://localhost:8003")
 
 
-# Public routes - không cần xác thực (GET)
+@router.api_route("", methods=["GET"])
+@router.api_route("/", methods=["GET"])
+async def cinemas_list_public(request: Request):
+    return await proxy(request, "/api/v1/cinemas/", CINEMA_SERVICE)
+
+
+@router.api_route("", methods=["POST"])
+@router.api_route("/", methods=["POST"])
+async def cinemas_create_admin(request: Request, payload: dict = Depends(verify_admin)):
+    return await proxy(request, "/api/v1/cinemas/", CINEMA_SERVICE, payload.get("sub"))
+
+
 @router.api_route("/{path:path}", methods=["GET"])
 async def cinema_public_proxy(request: Request, path: str):
     return await proxy(request, f"/api/v1/cinemas/{path}", CINEMA_SERVICE)
 
 
-# Protected routes - cần xác thực (POST, PUT, DELETE, PATCH)
 @router.api_route("/{path:path}", methods=["POST", "PUT", "DELETE", "PATCH"])
-async def cinema_protected_proxy(request: Request, path: str, payload=Depends(verify_admin)):
-    user_id = payload.get("sub")
-    return await proxy(request, f"/api/v1/cinemas/{path}", CINEMA_SERVICE, str(user_id))
+async def cinema_protected_proxy(
+    request: Request,
+    path: str,
+    payload: dict = Depends(verify_admin),
+):
+    return await proxy(request, f"/api/v1/cinemas/{path}", CINEMA_SERVICE, payload.get("sub"))

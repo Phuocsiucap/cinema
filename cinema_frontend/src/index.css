@@ -18,55 +18,33 @@
     font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
   }
 
-  /* Smooth scrolling */
   html {
     scroll-behavior: smooth;
   }
 }
 
 @layer utilities {
-  /* Custom scrollbar for dark theme */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
-  
+
   ::-webkit-scrollbar-track {
     background: #142210;
   }
-  
+
   ::-webkit-scrollbar-thumb {
     background: #2c4823;
     border-radius: 4px;
   }
-  
+
   ::-webkit-scrollbar-thumb:hover {
     background: #46ec13;
   }
 
-  /* Glass effect utility */
   .glass-effect {
     background: rgba(20, 34, 16, 0.85);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
-}
-
-/* Google Login Button Customization */
-div[role="button"] {
-  width: 100% !important;
-  border-radius: 8px !important;
-  border: 1px solid #374151 !important;
-  background: #111827 !important;
-  transition: all 0.2s !important;
-}
-
-div[role="button"]:hover {
-  background: #1f2937 !important;
-}
-
-div[role="button"] span {
-  color: white !important;
-  font-family: inherit !important;
-  font-weight: 500 !important;
 }

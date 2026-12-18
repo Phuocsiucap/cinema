@@ -158,7 +158,7 @@ export default function MyTicketsPage() {
           <p className="text-gray-400">You need to log in to view your tickets</p>
           <Link
             to="/login"
-            className="mt-4 px-6 py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors"
+            className="mt-4 px-6 py-3 bg-red-600 text-white rounded font-medium hover:bg-red-700 transition-colors"
           >
             Login
           </Link>
@@ -173,7 +173,7 @@ export default function MyTicketsPage() {
         <div className="flex w-full max-w-4xl flex-col gap-6">
           {/* Success Message */}
           {successMessage && (
-            <div className="flex items-center justify-between bg-green-500/20 border border-green-500/50 rounded-lg p-4">
+            <div className="flex items-center justify-between bg-green-500/20 border border-green-500/50 rounded p-4">
               <div className="flex items-center gap-3">
                 <CheckCircle className="w-5 h-5 text-green-500" />
                 <span className="text-green-400 font-medium">{successMessage}</span>
@@ -199,8 +199,8 @@ export default function MyTicketsPage() {
             </div>
             
             {/* Filter Tabs */}
-            <div className="flex h-10 items-center justify-center rounded-lg bg-white/10 p-1 sm:w-auto">
-              <label className={`flex h-full cursor-pointer items-center justify-center rounded-md px-4 text-sm font-medium leading-normal transition-colors whitespace-nowrap ${
+            <div className="flex h-10 items-center justify-center rounded bg-white/10 p-1 sm:w-auto">
+              <label className={`flex h-full cursor-pointer items-center justify-center rounded px-4 text-sm font-medium leading-normal transition-colors whitespace-nowrap ${
                 filter === 'upcoming' ? 'bg-red-600 shadow-lg text-white' : 'text-white/60 hover:text-white'
               }`}>
                 <span>Upcoming</span>
@@ -213,7 +213,7 @@ export default function MyTicketsPage() {
                   className="invisible w-0"
                 />
               </label>
-              <label className={`flex h-full cursor-pointer items-center justify-center rounded-md px-4 text-sm font-medium leading-normal transition-colors whitespace-nowrap ${
+              <label className={`flex h-full cursor-pointer items-center justify-center rounded px-4 text-sm font-medium leading-normal transition-colors whitespace-nowrap ${
                 filter === 'past' ? 'bg-red-600 shadow-lg text-white' : 'text-white/60 hover:text-white'
               }`}>
                 <span>Past</span>
@@ -226,7 +226,7 @@ export default function MyTicketsPage() {
                   className="invisible w-0"
                 />
               </label>
-              <label className={`flex h-full cursor-pointer items-center justify-center rounded-md px-4 text-sm font-medium leading-normal transition-colors whitespace-nowrap ${
+              <label className={`flex h-full cursor-pointer items-center justify-center rounded px-4 text-sm font-medium leading-normal transition-colors whitespace-nowrap ${
                 filter === 'all' ? 'bg-red-600 shadow-lg text-white' : 'text-white/60 hover:text-white'
               }`}>
                 <span>All</span>
@@ -253,7 +253,7 @@ export default function MyTicketsPage() {
               {filteredBookings.map(booking => (
                 <div
                   key={booking.id}
-                  className="flex flex-col items-stretch gap-4 rounded-xl border border-white/10 bg-white/5 p-4 transition-all hover:border-white/20 hover:bg-white/10"
+                  className="flex flex-col items-stretch gap-4 rounded border border-white/10 bg-white/5 p-4 transition-all hover:border-white/20 hover:bg-white/10"
                 >
                   <div className="flex flex-col items-start gap-4 md:flex-row md:items-center">
                     {/* Movie Poster */}
@@ -262,7 +262,7 @@ export default function MyTicketsPage() {
                       className="w-full md:w-28 md:flex-shrink-0"
                     >
                       <div
-                        className="w-full bg-center bg-no-repeat aspect-[2/3] bg-cover rounded-lg hover:opacity-80 transition-opacity"
+                        className="w-full bg-center bg-no-repeat aspect-[2/3] bg-cover rounded hover:opacity-80 transition-opacity"
                         style={{
                           backgroundImage: booking.showtime.movie.poster_url
                             ? `url(${booking.showtime.movie.poster_url})`
@@ -307,7 +307,7 @@ export default function MyTicketsPage() {
                         </div>
                         <span className="hidden h-4 w-px bg-white/20 sm:block"></span>
                         <div className="flex items-center gap-2">
-                          <span className={`h-2 w-2 rounded-full ${getStatusDotColor(booking.status)}`}></span>
+                          <span className={`h-2 w-2 rounded ${getStatusDotColor(booking.status)}`}></span>
                           <span className={getStatusColor(booking.status)}>
                             {getStatusText(booking.status)}
                           </span>
@@ -319,7 +319,7 @@ export default function MyTicketsPage() {
                         {booking.status === 'PENDING' && (
                           <Link
                             to={`/booking/payment?bookingId=${booking.id}`}
-                            className="flex w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-red-600 text-white gap-2 text-sm font-bold leading-normal tracking-wide transition-transform hover:scale-105 hover:bg-red-700"
+                            className="flex w-fit cursor-pointer items-center justify-center overflow-hidden rounded h-10 px-4 bg-red-600 text-white gap-2 text-sm font-bold leading-normal tracking-wide transition-transform hover:scale-105 hover:bg-red-700"
                           >
                             <CreditCard className="w-4 h-4" />
                             <span className="truncate">Pay Now</span>
@@ -329,7 +329,7 @@ export default function MyTicketsPage() {
                         {booking.status === 'CONFIRMED' && (
                           <button
                             onClick={() => setSelectedTicket(booking)}
-                            className="flex w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-red-600/80 text-white gap-2 text-sm font-bold leading-normal tracking-wide transition-transform hover:scale-105 hover:bg-red-600"
+                            className="flex w-fit cursor-pointer items-center justify-center overflow-hidden rounded h-10 px-4 bg-red-600/80 text-white gap-2 text-sm font-bold leading-normal tracking-wide transition-transform hover:scale-105 hover:bg-red-600"
                           >
                             <QrCode className="w-4 h-4" />
                             <span className="truncate">View E-Ticket</span>
@@ -339,7 +339,7 @@ export default function MyTicketsPage() {
                         {booking.status === 'FAILED' && (
                           <Link
                             to={`/booking/${booking.showtime.movie.id}`}
-                            className="flex w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-white/10 text-white/80 gap-2 text-sm font-bold leading-normal tracking-wide transition-colors hover:bg-white/20 hover:text-white"
+                            className="flex w-fit cursor-pointer items-center justify-center overflow-hidden rounded h-10 px-4 bg-white/10 text-white/80 gap-2 text-sm font-bold leading-normal tracking-wide transition-colors hover:bg-white/20 hover:text-white"
                           >
                             <RefreshCw className="w-4 h-4" />
                             <span className="truncate">Retry</span>
@@ -349,7 +349,7 @@ export default function MyTicketsPage() {
                         {(booking.status === 'CANCELLED' || booking.status === 'REFUNDED') && (
                           <Link
                             to={`/movie/${booking.showtime.movie.id}`}
-                            className="flex w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-white/10 text-white/80 gap-2 text-sm font-bold leading-normal tracking-wide transition-colors hover:bg-white/20 hover:text-white"
+                            className="flex w-fit cursor-pointer items-center justify-center overflow-hidden rounded h-10 px-4 bg-white/10 text-white/80 gap-2 text-sm font-bold leading-normal tracking-wide transition-colors hover:bg-white/20 hover:text-white"
                           >
                             <span className="truncate">View Movie</span>
                           </Link>
@@ -362,7 +362,7 @@ export default function MyTicketsPage() {
 
               {/* Empty State */}
               {filteredBookings.length === 0 && (
-                <div className="mt-4 flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-white/20 bg-transparent py-16 text-center">
+                <div className="mt-4 flex flex-col items-center justify-center gap-4 rounded border border-dashed border-white/20 bg-transparent py-16 text-center">
                   <History className="w-12 h-12 text-white/40" />
                   <div className="flex flex-col gap-1">
                     <p className="text-white text-lg font-medium">
@@ -376,7 +376,7 @@ export default function MyTicketsPage() {
                   </div>
                   <Link
                     to="/"
-                    className="mt-2 px-6 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors"
+                    className="mt-2 px-6 py-2 bg-red-600 text-white rounded font-medium hover:bg-red-700 transition-colors"
                   >
                     Explore Movies
                   </Link>
@@ -394,7 +394,7 @@ export default function MyTicketsPage() {
           onClick={() => setSelectedTicket(null)}
         >
           <div 
-            className="bg-gray-900 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-white/10"
+            className="bg-gray-900 rounded max-w-md w-full max-h-[90vh] overflow-y-auto border border-white/10"
             onClick={e => e.stopPropagation()}
           >
             {/* Header */}
@@ -403,7 +403,7 @@ export default function MyTicketsPage() {
                 <h3 className="text-white text-xl font-bold">E-Ticket ({selectedTicket.tickets.length} tickets)</h3>
                 <button
                   onClick={() => setSelectedTicket(null)}
-                  className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                  className="p-2 hover:bg-white/10 rounded transition-colors"
                 >
                   <X className="w-5 h-5 text-white" />
                 </button>
@@ -422,12 +422,12 @@ export default function MyTicketsPage() {
               {selectedTicket.tickets.map((ticket, index) => (
                 <div 
                   key={ticket.id}
-                  className="bg-gray-800/50 rounded-xl p-4 border border-white/10"
+                  className="bg-gray-800/50 rounded p-4 border border-white/10"
                 >
                   {/* Ticket Header */}
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-white font-bold">Ticket {index + 1}/{selectedTicket.tickets.length}</span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    <span className={`px-3 py-1 rounded text-xs font-medium ${
                       ticket.is_used 
                         ? 'bg-green-500/20 text-green-400' 
                         : 'bg-blue-500/20 text-blue-400'
@@ -438,7 +438,7 @@ export default function MyTicketsPage() {
 
                   {/* QR Code for this specific ticket */}
                   <div className="flex justify-center mb-4">
-                    <div className="bg-white p-3 rounded-xl">
+                    <div className="bg-white p-3 rounded">
                       <img
                         src={ticket.qr_code_url || `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=TICKET-${ticket.id}`}
                         alt={`QR Code - Seat ${ticket.seat_row}${ticket.seat_number}`}
@@ -492,7 +492,7 @@ export default function MyTicketsPage() {
               </div>
               <button
                 onClick={() => setSelectedTicket(null)}
-                className="w-full py-3 bg-white/10 text-white rounded-lg font-medium hover:bg-white/20 transition-colors mt-4"
+                className="w-full py-3 bg-white/10 text-white rounded font-medium hover:bg-white/20 transition-colors mt-4"
               >
                 Close
               </button>

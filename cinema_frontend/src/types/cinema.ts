@@ -1,13 +1,11 @@
-// Seat Types
 export type SeatType = 'STANDARD' | 'VIP' | 'COUPLE';
 export type SeatStatus = 'available' | 'booked';
 
-// Seat interfaces
 export interface SeatCreate {
   row: string;
   number: number;
   seat_type: SeatType;
-  is_active?: boolean; // false = broken seat/aisle
+  is_active?: boolean;
 }
 
 export interface Seat {
@@ -23,7 +21,6 @@ export interface SeatWithStatus extends Seat {
   status: SeatStatus;
 }
 
-// Room interfaces
 export interface RoomCreate {
   name: string;
   seats: SeatCreate[];
@@ -31,7 +28,7 @@ export interface RoomCreate {
 
 export interface RoomUpdate {
   name?: string;
-  seats?: SeatCreate[];  // If seats provided, will replace all seats
+  seats?: SeatCreate[];
 }
 
 export interface CinemaRoom {
@@ -42,7 +39,6 @@ export interface CinemaRoom {
   seats: Seat[];
 }
 
-// Cinema interfaces
 export interface CinemaCreate {
   name: string;
   address: string;
@@ -50,6 +46,9 @@ export interface CinemaCreate {
   description?: string;
   latitude?: number;
   longitude?: number;
+  room_count?: number;
+  rows_per_room?: number;
+  seats_per_row?: number;
 }
 
 export interface CinemaUpdate {
@@ -77,13 +76,11 @@ export interface Cinema {
   rooms: CinemaRoom[];
 }
 
-// Request interfaces
 export interface AddRoomsRequest {
   cinema_id: string;
   rooms: RoomCreate[];
 }
 
-// Filter interfaces
 export interface CinemaFilters {
   search?: string;
   city?: string;

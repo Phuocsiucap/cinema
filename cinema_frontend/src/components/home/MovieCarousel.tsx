@@ -35,13 +35,13 @@ export function MovieCarousel({ title, movies, variant = 'release' }: MovieCarou
           <div className="flex items-center gap-2">
             <button
               onClick={() => scroll('left')}
-              className="w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-colors"
+              className="w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded flex items-center justify-center text-gray-400 hover:text-white transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
             <button
               onClick={() => scroll('right')}
-              className="w-8 h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors"
+              className="w-8 h-8 bg-red-500 hover:bg-red-600 rounded flex items-center justify-center text-white transition-colors"
             >
               <ChevronRight size={18} />
             </button>

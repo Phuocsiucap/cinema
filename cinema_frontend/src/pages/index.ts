@@ -10,5 +10,15 @@ export { default as ContactPage } from './ContactPage';
 export { MoviesPage } from './MoviesPage';
 export { CinemasPage } from './CinemasPage';
 export { PromotionsPage } from './PromotionsPage';
-export { LoginPage, RegisterPage, AuthCallbackPage, ForgotPasswordPage, ResetPasswordPage } from './auth';
-export { AdminDashboardPage, AddMoviePage, EditMoviePage, AddCinemaPage, AddRoomsPage, EditCinemaPage, EditRoomPage, UsersPage, EditUserPage, ShowtimesPage, ManageTicketsPage } from './admin';
+export { LoginPage, RegisterPage } from './auth';
+export {
+  AdminDashboardPage,
+  AddCinemaPage,
+  AddRoomsPage,
+  EditCinemaPage,
+  EditRoomPage,
+  UsersPage,
+  EditUserPage,
+  ShowtimesPage,
+  ManageTicketsPage,
+} from './admin';

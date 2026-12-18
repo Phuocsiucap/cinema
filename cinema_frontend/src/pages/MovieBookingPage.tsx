@@ -230,13 +230,13 @@ export default function MovieBookingPage() {
               {/* Left Column - Movie Info & Showtimes */}
               <div className="lg:col-span-2 space-y-6">
                 {/* Movie Info */}
-                <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl p-6">
+                <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded p-6">
                   <div className="flex gap-6">
                     {movie.poster_url && (
                       <img
                         src={movie.poster_url}
                         alt={movie.title}
-                        className="w-32 h-48 object-cover rounded-lg shadow-lg"
+                        className="w-32 h-48 object-cover rounded shadow-lg"
                       />
                     )}
                     <div className="flex-1">
@@ -273,7 +273,7 @@ export default function MovieBookingPage() {
                       <Loader2 className="animate-spin text-amber-500" size={32} />
                     </div>
                   ) : groupedByDate.length === 0 ? (
-                    <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl p-8 text-center">
+                    <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded p-8 text-center">
                       <Calendar size={48} className="mx-auto mb-4 text-gray-500" />
                       <p className="text-gray-400">No showtimes available for this movie</p>
                     </div>
@@ -281,7 +281,7 @@ export default function MovieBookingPage() {
                     groupedByDate.map((dateGroup) => (
                       <div
                         key={dateGroup.dateStr}
-                        className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl overflow-hidden"
+                        className="bg-black/40 backdrop-blur-sm border border-white/10 rounded overflow-hidden"
                       >
                         {/* Date Header */}
                         <div className="bg-amber-500/20 border-b border-amber-500/30 px-5 py-3">
@@ -295,7 +295,7 @@ export default function MovieBookingPage() {
                           {dateGroup.cinemas.map((cinema) => (
                             <div
                               key={cinema.id}
-                              className="bg-white/5 rounded-lg p-4"
+                              className="bg-white/5 rounded p-4"
                             >
                               <div className="flex items-start gap-3 mb-3">
                                 <MapPin size={18} className="text-amber-400 mt-0.5 flex-shrink-0" />
@@ -333,7 +333,7 @@ export default function MovieBookingPage() {
                                           key={showtime.id}
                                           onClick={handleShowtimeClick}
                                           disabled={isSalesClosed}
-                                          className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${isSalesClosed
+                                          className={`px-3 py-2 rounded text-sm font-medium transition-all ${isSalesClosed
                                               ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
                                               : isSelected
                                                 ? 'bg-amber-500 text-black ring-2 ring-amber-300'
@@ -361,7 +361,7 @@ export default function MovieBookingPage() {
 
               {/* Right Column - Selection Summary */}
               <div className="lg:col-span-1">
-                <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl p-6 sticky top-24">
+                <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded p-6 sticky top-24">
                   <h2 className="text-lg font-semibold text-white mb-4 uppercase tracking-wide">
                     Booking Information
                   </h2>
@@ -373,7 +373,7 @@ export default function MovieBookingPage() {
                           <img
                             src={movie.poster_url}
                             alt={movie.title}
-                            className="w-20 h-28 object-cover rounded-lg"
+                            className="w-20 h-28 object-cover rounded"
                           />
                         )}
                         <div>
@@ -417,14 +417,14 @@ export default function MovieBookingPage() {
                           <div className="flex items-center gap-3">
                             <button
                               onClick={() => setTicketCount(Math.max(1, ticketCount - 1))}
-                              className="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors"
+                              className="w-8 h-8 rounded bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors"
                             >
                               <Minus size={16} />
                             </button>
                             <span className="text-white font-medium w-8 text-center">{ticketCount}</span>
                             <button
                               onClick={() => setTicketCount(Math.min(10, ticketCount + 1))}
-                              className="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors"
+                              className="w-8 h-8 rounded bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors"
                             >
                               <Plus size={16} />
                             </button>
@@ -438,7 +438,7 @@ export default function MovieBookingPage() {
 
                         <button
                           onClick={handleProceedToSeats}
-                          className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-lg transition-colors"
+                          className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded transition-colors"
                         >
                           SELECT SEATS
                         </button>

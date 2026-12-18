@@ -9,11 +9,9 @@ export { bookingService } from './bookingService';
 export { dashboardService } from './dashboardService';
 export { revenueService } from './revenueService';
 export { promotionService } from './promotionService';
-export { uploadService } from './uploadService';
-export type { LockedSeat, SeatUpdateEvent, SeatStatusEvent } from './bookingService';
 export type {
   DashboardStats,
   TransformedTopMovie,
   TransformedRecentBooking,
-  TransformedDashboard
+  TransformedDashboard,
 } from './dashboardService';

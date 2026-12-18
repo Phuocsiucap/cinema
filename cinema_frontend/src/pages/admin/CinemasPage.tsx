@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Plus, 
-  Search, 
-  Edit, 
-  Trash2, 
-  Building2, 
+import {
+  Building2,
+  Edit,
   Loader2,
-  ChevronDown
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/layouts/AdminLayout';
 import { cinemaService } from '../../services';
@@ -17,14 +18,29 @@ export function CinemasPage() {
   const navigate = useNavigate();
   const [cinemas, setCinemas] = useState<Cinema[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSeeding, setIsSeeding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [cityFilter, setCityFilter] = useState<string>('all');
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+
+  // Quick Add Cinema Modal
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [newCinema, setNewCinema] = useState({
+    name: '',
+    city: 'TP. Hồ Chí Minh',
+    address: '',
+    description: '',
+    room_count: 3,
+    rows_per_room: 8,
+    seats_per_row: 10,
+  });
+
+  // Delete Modal
   const [selectedCinema, setSelectedCinema] = useState<Cinema | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Fetch cinemas
   useEffect(() => {
     fetchCinemas();
   }, []);
@@ -36,223 +52,347 @@ export function CinemasPage() {
       const data = await cinemaService.getCinemas();
       setCinemas(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch cinemas');
+      setError(err instanceof Error ? err.message : 'Không thể tải danh sách rạp');
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Get unique cities for filter
-  const cities = [...new Set(cinemas.map(c => c.city))];
+  const handleSeedCinemas = async () => {
+    try {
+      setIsSeeding(true);
+      setError(null);
+      const data = await cinemaService.seedCinemas();
+      setCinemas(data);
+      setSuccessMsg('Đã khởi tạo hệ thống cụm rạp mẫu kèm phòng chiếu & sơ đồ ghế chuẩn!');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Khởi tạo rạp mẫu thất bại');
+    } finally {
+      setIsSeeding(false);
+    }
+  };
 
-  // Filter cinemas by search term and city
-  const filteredCinemas = cinemas.filter(cinema => {
-    const matchesSearch = cinema.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      cinema.address.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCity = cityFilter === 'all' || cinema.city === cityFilter;
-    return matchesSearch && matchesCity;
-  });
+  const handleQuickCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCinema.name.trim() || !newCinema.address.trim()) {
+      setError('Vui lòng nhập tên rạp và địa chỉ');
+      return;
+    }
+    try {
+      setIsCreating(true);
+      setError(null);
+      await cinemaService.createCinema(newCinema);
+      setShowAddModal(false);
+      setNewCinema({
+        name: '',
+        city: 'TP. Hồ Chí Minh',
+        address: '',
+        description: '',
+        room_count: 3,
+        rows_per_room: 8,
+        seats_per_row: 10,
+      });
+      await fetchCinemas();
+      setSuccessMsg('Đã tạo rạp mới kèm toàn bộ phòng và sơ đồ ghế tự động!');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Tạo rạp thất bại');
+    } finally {
+      setIsCreating(false);
+    }
+  };
 
-  // Handle delete
   const handleDelete = async () => {
     if (!selectedCinema) return;
-    
     try {
       setIsDeleting(true);
       setError(null);
       await cinemaService.deleteCinema(selectedCinema.id);
-      setCinemas(cinemas.filter(c => c.id !== selectedCinema.id));
-      setDeleteModalOpen(false);
+      setCinemas((prev) => prev.filter((c) => c.id !== selectedCinema.id));
       setSelectedCinema(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete cinema');
+      setError(err instanceof Error ? err.message : 'Không thể xóa rạp');
+      setSelectedCinema(null);
     } finally {
       setIsDeleting(false);
     }
   };
 
-  // Open delete modal
-  const openDeleteModal = (cinema: Cinema) => {
-    setSelectedCinema(cinema);
-    setDeleteModalOpen(true);
-  };
-
-  // Get room count from rooms array
-  const getRoomCount = (cinema: Cinema) => {
-    return cinema.rooms?.length || cinema.total_rooms || 0;
-  };
+  const cities = [...new Set(cinemas.map((c) => c.city))];
+  const filteredCinemas = cinemas.filter((cinema) => {
+    const matchesSearch =
+      cinema.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (cinema.address || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCity = cityFilter === 'all' || cinema.city === cityFilter;
+    return matchesSearch && matchesCity;
+  });
 
   return (
     <AdminLayout>
-      <div className="p-6">
-        {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div className="p-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-white">Manage Cinemas</h1>
+            <h1 className="text-3xl font-bold text-white">Quản Lý Cụm Rạp & Phòng Chiếu</h1>
             <p className="text-gray-400 mt-1">
-              View, edit, and manage all cinema locations.
+              Khởi tạo nhanh cụm rạp mẫu hoặc tạo rạp mới tự động sinh sẵn phòng & ghế VIP/Couple.
             </p>
           </div>
-          <button
-            onClick={() => navigate('/admin/cinemas/add')}
-            className="flex items-center gap-2 px-5 py-2.5 bg-pink-600 hover:bg-pink-500 text-white rounded-lg transition-colors"
-          >
-            <Plus size={18} />
-            Add New Cinema
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={handleSeedCinemas}
+              disabled={isSeeding}
+              className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded transition-colors font-medium text-sm disabled:opacity-60"
+            >
+              {isSeeding ? <Loader2 size={17} className="animate-spin" /> : <Sparkles size={17} />}
+              Khởi Tạo 4 Rạp Mẫu
+            </button>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded transition-colors font-medium text-sm"
+            >
+              <Plus size={18} />
+              Tạo Rạp Nhanh
+            </button>
+          </div>
         </div>
 
-        {/* Search and Filter Bar */}
-        <div className="flex flex-col md:flex-row gap-4 mb-6">
+        {successMsg && (
+          <div className="p-4 bg-emerald-500/15 border border-emerald-500/40 rounded text-emerald-300 text-sm flex justify-between items-center">
+            <span>{successMsg}</span>
+            <button onClick={() => setSuccessMsg(null)}>
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
+        {error && (
+          <div className="p-4 bg-red-500/15 border border-red-500/40 rounded text-red-300 text-sm flex justify-between items-center">
+            <span>{error}</span>
+            <button onClick={() => setError(null)}>
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
+        <div className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
             <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
-              placeholder="Search by name or address..."
+              placeholder="Tìm theo tên rạp hoặc địa chỉ..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-11 pr-4 py-2.5 bg-[#1a1a2e] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500"
+              className="w-full pl-11 pr-4 py-2.5 bg-[#1a1a1a] border border-gray-800 rounded text-white placeholder-gray-500 focus:outline-none focus:border-red-500"
             />
           </div>
-          <div className="relative">
-            <select
-              value={cityFilter}
-              onChange={(e) => setCityFilter(e.target.value)}
-              className="appearance-none px-4 py-2.5 pr-10 bg-[#1a1a2e] border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500 cursor-pointer min-w-[160px]"
-            >
-              <option value="all">Filter by City</option>
-              {cities.map(city => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
-            <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-          </div>
+          <select
+            value={cityFilter}
+            onChange={(e) => setCityFilter(e.target.value)}
+            className="px-4 py-2.5 bg-[#1a1a1a] border border-gray-800 rounded text-white focus:outline-none focus:border-red-500"
+          >
+            <option value="all">Tất cả thành phố</option>
+            {cities.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Error Alert */}
-        {error && (
-          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/50 rounded-lg text-red-400">
-            {error}
-          </div>
-        )}
-
-        {/* Loading State */}
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 size={40} className="animate-spin text-pink-500" />
+            <Loader2 size={36} className="animate-spin text-red-500" />
           </div>
         ) : filteredCinemas.length === 0 ? (
-          /* Empty State */
-          <div className="text-center py-20">
-            <Building2 size={64} className="mx-auto mb-4 text-gray-600" />
-            <h3 className="text-xl font-medium text-white mb-2">
-              {searchTerm || cityFilter !== 'all' ? 'No cinemas found' : 'No cinemas yet'}
-            </h3>
+          <div className="text-center py-20 bg-[#1a1a1a] border border-gray-800 rounded">
+            <Building2 size={56} className="mx-auto mb-4 text-gray-600" />
+            <h3 className="text-xl font-medium text-white mb-2">Chưa có rạp chiếu nào</h3>
             <p className="text-gray-400 mb-6">
-              {searchTerm || cityFilter !== 'all' ? 'Try a different search or filter' : 'Start by adding your first cinema'}
+              Bấm <strong>"Khởi Tạo 4 Rạp Mẫu"</strong> để hệ thống tự sinh rạp, phòng và sơ đồ ghế trong 1 giây!
             </p>
-            {!searchTerm && cityFilter === 'all' && (
-              <button
-                onClick={() => navigate('/admin/cinemas/add')}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-pink-600 hover:bg-pink-500 text-white rounded-lg transition-colors"
-              >
-                <Plus size={20} />
-                Add New Cinema
-              </button>
-            )}
           </div>
         ) : (
-          /* Cinemas Table */
-          <div className="bg-[#1a1a2e] border border-gray-800 rounded-xl overflow-hidden">
+          <div className="bg-[#1a1a1a] border border-gray-800 rounded overflow-hidden">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-800">
-                  <th className="text-left px-6 py-4 text-gray-400 font-medium text-sm">Name</th>
-                  <th className="text-left px-6 py-4 text-gray-400 font-medium text-sm">City</th>
-                  <th className="text-left px-6 py-4 text-gray-400 font-medium text-sm">Address</th>
-                  <th className="text-center px-6 py-4 text-gray-400 font-medium text-sm">Rooms</th>
-                  <th className="text-right px-6 py-4 text-gray-400 font-medium text-sm w-24"></th>
+                <tr className="border-b border-gray-800 text-xs uppercase text-gray-400">
+                  <th className="text-left px-6 py-4">Tên cụm rạp</th>
+                  <th className="text-left px-4 py-4">Thành phố</th>
+                  <th className="text-left px-4 py-4">Địa chỉ</th>
+                  <th className="text-center px-4 py-4">Số phòng</th>
+                  <th className="text-center px-4 py-4">Tổng ghế</th>
+                  <th className="text-right px-6 py-4">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredCinemas.map((cinema) => (
-                  <tr 
-                    key={cinema.id} 
-                    className="border-b border-gray-800/50 hover:bg-gray-800/30 transition-colors"
-                  >
-                    <td className="px-6 py-4">
-                      <span className="text-white font-medium">{cinema.name}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-gray-400">{cinema.city}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-gray-400">{cinema.address}</span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="text-white">{getRoomCount(cinema)}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => navigate(`/admin/cinemas/${cinema.id}/edit`)}
-                          className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
-                          title="Edit"
-                        >
-                          <Edit size={18} />
-                        </button>
-                        <button
-                          onClick={() => openDeleteModal(cinema)}
-                          className="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/20 rounded-lg transition-colors"
-                          title="Delete"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {filteredCinemas.map((cinema) => {
+                  const roomCount = cinema.rooms?.length || cinema.total_rooms || 0;
+                  const totalSeats = (cinema.rooms || []).reduce((sum, r) => sum + (r.seat_count || 0), 0);
+                  return (
+                    <tr key={cinema.id} className="border-b border-gray-800/50 hover:bg-gray-800/30">
+                      <td className="px-6 py-4 text-white font-medium">{cinema.name}</td>
+                      <td className="px-4 py-4 text-gray-300 text-sm">{cinema.city}</td>
+                      <td className="px-4 py-4 text-gray-400 text-sm">{cinema.address}</td>
+                      <td className="px-4 py-4 text-center text-white font-medium">{roomCount}</td>
+                      <td className="px-4 py-4 text-center text-gray-300 text-sm">{totalSeats} ghế</td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => navigate(`/admin/cinemas/${cinema.id}/edit`)}
+                            className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded"
+                            title="Chi tiết phòng & ghế"
+                          >
+                            <Edit size={17} />
+                          </button>
+                          <button
+                            onClick={() => setSelectedCinema(cinema)}
+                            className="p-2 text-red-400 hover:bg-red-500/20 rounded"
+                            title="Xóa rạp"
+                          >
+                            <Trash2 size={17} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
 
-        {/* Delete Confirmation Modal */}
-        {deleteModalOpen && selectedCinema && (
-          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-            <div className="bg-[#1a1a2e] border border-gray-800 rounded-xl p-6 max-w-md w-full">
-              <h3 className="text-xl font-bold text-white mb-2">Confirm Delete</h3>
+        {/* Quick Create Cinema Modal */}
+        {showAddModal && (
+          <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4">
+            <form
+              onSubmit={handleQuickCreate}
+              className="bg-[#1a1a1a] border border-gray-700 rounded p-6 max-w-lg w-full space-y-4"
+            >
+              <div className="flex justify-between items-center">
+                <h3 className="text-xl font-bold text-white">Tạo Nhanh Cụm Rạp & Phòng Ghế</h3>
+                <button type="button" onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-white">
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">Tên rạp *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="VD: CGV Aeon Mall Tân Phú"
+                  value={newCinema.name}
+                  onChange={(e) => setNewCinema((p) => ({ ...p, name: e.target.value }))}
+                  className="w-full px-3.5 py-2 bg-[#0d1117] border border-gray-700 rounded text-white text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">Thành phố *</label>
+                  <input
+                    type="text"
+                    required
+                    value={newCinema.city}
+                    onChange={(e) => setNewCinema((p) => ({ ...p, city: e.target.value }))}
+                    className="w-full px-3.5 py-2 bg-[#0d1117] border border-gray-700 rounded text-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">Số phòng tự tạo</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={newCinema.room_count}
+                    onChange={(e) => setNewCinema((p) => ({ ...p, room_count: Number(e.target.value) }))}
+                    className="w-full px-3.5 py-2 bg-[#0d1117] border border-gray-700 rounded text-white text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">Địa chỉ *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Số nhà, đường, quận..."
+                  value={newCinema.address}
+                  onChange={(e) => setNewCinema((p) => ({ ...p, address: e.target.value }))}
+                  className="w-full px-3.5 py-2 bg-[#0d1117] border border-gray-700 rounded text-white text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">Số hàng ghế / phòng</label>
+                  <input
+                    type="number"
+                    min={4}
+                    max={14}
+                    value={newCinema.rows_per_room}
+                    onChange={(e) => setNewCinema((p) => ({ ...p, rows_per_room: Number(e.target.value) }))}
+                    className="w-full px-3.5 py-2 bg-[#0d1117] border border-gray-700 rounded text-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">Số ghế mỗi hàng</label>
+                  <input
+                    type="number"
+                    min={6}
+                    max={20}
+                    value={newCinema.seats_per_row}
+                    onChange={(e) => setNewCinema((p) => ({ ...p, seats_per_row: Number(e.target.value) }))}
+                    className="w-full px-3.5 py-2 bg-[#0d1117] border border-gray-700 rounded text-white text-sm"
+                  />
+                </div>
+              </div>
+
+              <p className="text-xs text-gray-500">
+                Hệ thống sẽ tự động bố trí 2 hàng đầu Ghế Thường, các hàng giữa Ghế VIP và hàng cuối Ghế Đôi (Couple).
+              </p>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 bg-gray-800 text-white rounded text-sm"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={isCreating}
+                  className="flex items-center gap-2 px-5 py-2 bg-red-600 hover:bg-red-500 text-white rounded text-sm font-medium"
+                >
+                  {isCreating && <Loader2 size={15} className="animate-spin" />}
+                  Tạo Rạp & Phòng
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Delete Modal */}
+        {selectedCinema && (
+          <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4">
+            <div className="bg-[#1a1a1a] border border-gray-800 rounded p-6 max-w-md w-full">
+              <h3 className="text-xl font-bold text-white mb-2">Xác nhận xóa rạp</h3>
               <p className="text-gray-400 mb-6">
-                Are you sure you want to delete <span className="text-white font-medium">"{selectedCinema.name}"</span>? 
-                This action cannot be undone.
+                Bạn có chắc muốn xóa rạp <strong className="text-white">"{selectedCinema.name}"</strong>?
               </p>
               <div className="flex gap-3">
                 <button
-                  onClick={() => {
-                    setDeleteModalOpen(false);
-                    setSelectedCinema(null);
-                  }}
-                  className="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
-                  disabled={isDeleting}
+                  onClick={() => setSelectedCinema(null)}
+                  className="flex-1 px-4 py-2 bg-gray-800 text-white rounded"
                 >
-                  Cancel
+                  Hủy
                 </button>
                 <button
                   onClick={handleDelete}
                   disabled={isDeleting}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded"
                 >
-                  {isDeleting ? (
-                    <>
-                      <Loader2 size={16} className="animate-spin" />
-                      Deleting...
-                    </>
-                  ) : (
-                    <>
-                      <Trash2 size={16} />
-                      Delete
-                    </>
-                  )}
+                  {isDeleting ? 'Đang xóa...' : 'Xóa rạp'}
                 </button>
               </div>
             </div>

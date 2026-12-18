@@ -207,25 +207,25 @@ export function ManageTicketsPage() {
     switch (status) {
       case 'used':
         return (
-          <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-xs font-medium">
+          <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded text-xs font-medium">
             Used
           </span>
         );
       case 'partial':
         return (
-          <span className="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs font-medium">
+          <span className="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded text-xs font-medium">
             Partially Used
           </span>
         );
       case 'inactive':
         return (
-          <span className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-medium">
+          <span className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-medium">
             Unused
           </span>
         );
       case 'expired':
         return (
-          <span className="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-xs font-medium">
+          <span className="px-3 py-1 bg-red-500/20 text-red-400 rounded text-xs font-medium">
             Expired
           </span>
         );
@@ -259,7 +259,7 @@ export function ManageTicketsPage() {
           <h1 className="text-2xl font-bold text-white">Manage Tickets</h1>
           <button
             onClick={() => setIsQRScannerOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors font-medium"
           >
             <QrCode size={18} />
             Scan Ticket
@@ -268,7 +268,7 @@ export function ManageTicketsPage() {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 bg-red-500/20 border border-red-500/50 rounded-lg p-4 text-red-400">
+          <div className="mb-6 bg-red-500/20 border border-red-500/50 rounded p-4 text-red-400">
             {error}
           </div>
         )}
@@ -283,7 +283,7 @@ export function ManageTicketsPage() {
               placeholder="Search by Ticket ID, movie, user..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[#1a1a1a] border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-gray-600"
+              className="w-full pl-10 pr-4 py-2.5 bg-[#1a1a1a] border border-gray-700 rounded text-white placeholder-gray-500 focus:outline-none focus:border-gray-600"
             />
             <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white">
               <Filter size={18} />
@@ -297,7 +297,7 @@ export function ManageTicketsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                className="appearance-none pl-3 pr-8 py-2 bg-[#1a1a1a] border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:border-gray-600 cursor-pointer"
+                className="appearance-none pl-3 pr-8 py-2 bg-[#1a1a1a] border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-gray-600 cursor-pointer"
               >
                 <option value="all">Status: All</option>
                 <option value="inactive">Unused</option>
@@ -317,7 +317,7 @@ export function ManageTicketsPage() {
               <select
                 value={movieFilter}
                 onChange={(e) => setMovieFilter(e.target.value)}
-                className="appearance-none pl-3 pr-8 py-2 bg-[#1a1a1a] border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:border-gray-600 cursor-pointer max-w-[200px]"
+                className="appearance-none pl-3 pr-8 py-2 bg-[#1a1a1a] border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-gray-600 cursor-pointer max-w-[200px]"
               >
                 <option value="all">Movie: All</option>
                 {movies.map(movie => (
@@ -336,7 +336,7 @@ export function ManageTicketsPage() {
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="appearance-none pl-3 pr-8 py-2 bg-[#1a1a1a] border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:border-gray-600 cursor-pointer"
+                className="appearance-none pl-3 pr-8 py-2 bg-[#1a1a1a] border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-gray-600 cursor-pointer"
               >
                 <option value="all">Date: All</option>
                 <option value="today">Today</option>
@@ -354,7 +354,7 @@ export function ManageTicketsPage() {
         </div>
 
         {/* Bookings Table */}
-        <div className="bg-[#1a1a1a] border border-gray-800 rounded-xl overflow-hidden">
+        <div className="bg-[#1a1a1a] border border-gray-800 rounded overflow-hidden">
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
@@ -423,7 +423,7 @@ export function ManageTicketsPage() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleViewDetail(booking)}
-                            className="p-2 hover:bg-gray-700 rounded-lg text-gray-400 hover:text-white transition-colors"
+                            className="p-2 hover:bg-gray-700 rounded text-gray-400 hover:text-white transition-colors"
                             title="View Details"
                           >
                             <Eye size={18} />
@@ -431,7 +431,7 @@ export function ManageTicketsPage() {
                           {booking.status === 'inactive' && (
                             <button
                               onClick={() => handleCheckin(booking)}
-                              className="p-2 hover:bg-green-600/20 rounded-lg text-green-400 hover:text-green-300 transition-colors"
+                              className="p-2 hover:bg-green-600/20 rounded text-green-400 hover:text-green-300 transition-colors"
                               title="Activate Ticket"
                             >
                               <CheckCircle size={18} />
@@ -446,7 +446,7 @@ export function ManageTicketsPage() {
 
               {bookings.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
-                  <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-4">
+                  <div className="w-16 h-16 bg-gray-800 rounded flex items-center justify-center mb-4">
                     <QrCode size={32} className="text-gray-600" />
                   </div>
                   <p className="text-gray-400 text-lg font-medium">No bookings found</p>
@@ -467,7 +467,7 @@ export function ManageTicketsPage() {
                 <button
                   onClick={() => handlePageChange(pagination.page - 1)}
                   disabled={pagination.page <= 1}
-                  className="p-2 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-800/50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                  className="p-2 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-800/50 disabled:cursor-not-allowed text-white rounded transition-colors"
                 >
                   <ChevronLeft size={18} />
                 </button>
@@ -489,7 +489,7 @@ export function ManageTicketsPage() {
                     <button
                       key={pageNum}
                       onClick={() => handlePageChange(pageNum)}
-                      className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+                      className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
                         pagination.page === pageNum
                           ? 'bg-blue-600 text-white'
                           : 'bg-gray-800 hover:bg-gray-700 text-gray-300'
@@ -503,7 +503,7 @@ export function ManageTicketsPage() {
                 <button
                   onClick={() => handlePageChange(pagination.page + 1)}
                   disabled={pagination.page >= pagination.totalPages}
-                  className="p-2 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-800/50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                  className="p-2 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-800/50 disabled:cursor-not-allowed text-white rounded transition-colors"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -519,13 +519,13 @@ export function ManageTicketsPage() {
             onClick={() => setIsDetailModalOpen(false)}
           >
             <div 
-              className="bg-gray-900 rounded-2xl max-w-lg w-full mx-4 border border-gray-700 max-h-[90vh] overflow-y-auto"
+              className="bg-gray-900 rounded max-w-lg w-full mx-4 border border-gray-700 max-h-[90vh] overflow-y-auto"
               onClick={e => e.stopPropagation()}
             >
               {/* Header with poster */}
               <div className="relative">
                 {selectedBooking.posterUrl && (
-                  <div className="h-32 overflow-hidden rounded-t-2xl">
+                  <div className="h-32 overflow-hidden rounded-t">
                     <img 
                       src={selectedBooking.posterUrl} 
                       alt={selectedBooking.movieTitle}
@@ -536,7 +536,7 @@ export function ManageTicketsPage() {
                 )}
                 <button
                   onClick={() => setIsDetailModalOpen(false)}
-                  className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
+                  className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/70 rounded text-white transition-colors"
                 >
                   <X size={18} />
                 </button>
@@ -553,7 +553,7 @@ export function ManageTicketsPage() {
 
                 <div className="space-y-4">
                   {/* Booking ID */}
-                  <div className="bg-gray-800/50 rounded-lg p-3">
+                  <div className="bg-gray-800/50 rounded p-3">
                     <span className="text-gray-400 text-sm block mb-1">Booking ID</span>
                     <span className="text-white font-mono text-sm break-all">{selectedBooking.bookingId}</span>
                   </div>
@@ -585,7 +585,7 @@ export function ManageTicketsPage() {
                       {selectedBooking.seatDetails.map((seat) => (
                         <div 
                           key={seat.seatBookingId}
-                          className={`p-2 rounded-lg border text-sm font-medium flex items-center justify-between ${
+                          className={`p-2 rounded border text-sm font-medium flex items-center justify-between ${
                             seat.isUsed 
                               ? 'bg-green-500/20 border-green-500/30 text-green-400'
                               : 'bg-blue-500/20 border-blue-500/30 text-blue-400'
@@ -621,7 +621,7 @@ export function ManageTicketsPage() {
                   </div>
 
                   {/* Total Amount */}
-                  <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4">
+                  <div className="bg-green-500/10 border border-green-500/20 rounded p-4">
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-gray-400 text-sm">Final Amount</span>
                       <span className="text-green-400 text-2xl font-bold">{formatCurrency(selectedBooking.finalAmount)}</span>
@@ -646,7 +646,7 @@ export function ManageTicketsPage() {
                   {selectedBooking.status === 'inactive' && (
                     <button
                       onClick={() => handleCheckin(selectedBooking)}
-                      className="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+                      className="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded transition-colors flex items-center justify-center gap-2"
                     >
                       <CheckCircle size={20} />
                       Activate All Seats
@@ -655,7 +655,7 @@ export function ManageTicketsPage() {
                   {selectedBooking.status === 'partial' && (
                     <button
                       onClick={() => handleCheckin(selectedBooking)}
-                      className="w-full py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+                      className="w-full py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-semibold rounded transition-colors flex items-center justify-center gap-2"
                     >
                       <CheckCircle size={20} />
                       Activate Remaining Seats
@@ -663,7 +663,7 @@ export function ManageTicketsPage() {
                   )}
                   <button
                     onClick={() => setIsDetailModalOpen(false)}
-                    className="w-full py-3 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors"
+                    className="w-full py-3 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded transition-colors"
                   >
                     Close
                   </button>

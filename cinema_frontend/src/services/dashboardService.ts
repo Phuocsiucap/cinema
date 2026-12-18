@@ -81,8 +81,9 @@ export interface TransformedDashboard {
 }
 
 export const dashboardService = {
-  async getDashboard(): Promise<TransformedDashboard> {
-    const response = await api.get<DashboardResponse>('/dashboard/');
+  async getDashboard(forceRefresh: boolean = false): Promise<TransformedDashboard> {
+    const endpoint = forceRefresh ? '/dashboard/?refresh=true' : '/dashboard/';
+    const response = await api.get<DashboardResponse>(endpoint);
     
     // Transform the response to frontend-friendly format
     return {

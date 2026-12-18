@@ -76,11 +76,11 @@ export function PromotionsPage() {
 
   const getStatusBadge = (isActive: boolean) => {
     return isActive ? (
-      <span className="px-2 py-1 text-xs font-medium rounded-full bg-green-500/20 text-green-400">
+      <span className="px-2 py-1 text-xs font-medium rounded bg-green-500/20 text-green-400">
         Active
       </span>
     ) : (
-      <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-500/20 text-gray-400">
+      <span className="px-2 py-1 text-xs font-medium rounded bg-gray-500/20 text-gray-400">
         Inactive
       </span>
     );
@@ -88,9 +88,9 @@ export function PromotionsPage() {
 
   const getDiscountDisplay = (promotion: Promotion) => {
     if (promotion.discount_type === 'PERCENTAGE') {
-      return `${promotion.discount_value}%`;
+      return `${Number(promotion.discount_value)}%`;
     }
-    return `$${promotion.discount_value}`;
+    return `${Number(promotion.discount_value).toLocaleString('vi-VN')}đ`;
   };
 
   const formatDate = (dateString?: string) => {
@@ -124,7 +124,7 @@ export function PromotionsPage() {
           <button
             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
-            className="p-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded text-gray-400 hover:bg-gray-800 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft size={20} />
           </button>
@@ -134,7 +134,7 @@ export function PromotionsPage() {
           <button
             onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
-            className="p-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded text-gray-400 hover:bg-gray-800 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronRight size={20} />
           </button>
@@ -155,7 +155,7 @@ export function PromotionsPage() {
             </div>
             <button
               onClick={() => navigate('/admin/promotions/add')}
-              className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded transition-colors"
             >
               <Plus size={20} />
               Add Promotion
@@ -165,9 +165,9 @@ export function PromotionsPage() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+          <div className="bg-gray-900 rounded p-6 border border-gray-800">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-500/20 rounded-lg">
+              <div className="p-3 bg-blue-500/20 rounded">
                 <Tag className="text-blue-400" size={24} />
               </div>
               <div>
@@ -177,9 +177,9 @@ export function PromotionsPage() {
             </div>
           </div>
 
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+          <div className="bg-gray-900 rounded p-6 border border-gray-800">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-green-500/20 rounded-lg">
+              <div className="p-3 bg-green-500/20 rounded">
                 <TrendingUp className="text-green-400" size={24} />
               </div>
               <div>
@@ -191,9 +191,9 @@ export function PromotionsPage() {
             </div>
           </div>
 
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+          <div className="bg-gray-900 rounded p-6 border border-gray-800">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-purple-500/20 rounded-lg">
+              <div className="p-3 bg-purple-500/20 rounded">
                 <Calendar className="text-purple-400" size={24} />
               </div>
               <div>
@@ -207,7 +207,7 @@ export function PromotionsPage() {
         </div>
 
         {/* Filters */}
-        <div className="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
+        <div className="bg-gray-900 rounded border border-gray-800 p-6 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Search */}
             <div className="relative">
@@ -220,7 +220,7 @@ export function PromotionsPage() {
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-gray-600"
+                className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-white placeholder-gray-400 focus:outline-none focus:border-gray-600"
               />
             </div>
 
@@ -228,7 +228,7 @@ export function PromotionsPage() {
             <div className="relative">
               <button
                 onClick={() => setShowStatusDropdown(!showStatusDropdown)}
-                className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-left text-white flex items-center justify-between hover:border-gray-600 transition-colors"
+                className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded text-left text-white flex items-center justify-between hover:border-gray-600 transition-colors"
               >
                 <span className="text-gray-300">
                   {statusFilter === 'active'
@@ -245,7 +245,7 @@ export function PromotionsPage() {
                 />
               </button>
               {showStatusDropdown && (
-                <div className="absolute z-10 w-full mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-xl overflow-hidden">
+                <div className="absolute z-10 w-full mt-2 bg-gray-800 border border-gray-700 rounded shadow-xl overflow-hidden">
                   {['all', 'active', 'inactive'].map((status) => (
                     <button
                       key={status}
@@ -266,7 +266,7 @@ export function PromotionsPage() {
         </div>
 
         {/* Promotions Table */}
-        <div className="bg-gray-900 rounded-lg border border-gray-800 overflow-hidden">
+        <div className="bg-gray-900 rounded border border-gray-800 overflow-hidden">
           <div className="overflow-x-auto">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
@@ -277,7 +277,7 @@ export function PromotionsPage() {
                 <p className="text-red-400 mb-4">{error}</p>
                 <button
                   onClick={fetchPromotions}
-                  className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors"
+                  className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded transition-colors"
                 >
                   Try Again
                 </button>
@@ -288,7 +288,7 @@ export function PromotionsPage() {
                 <p className="text-gray-400 mb-4">No promotions found</p>
                 <button
                   onClick={() => navigate('/admin/promotions/add')}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded transition-colors"
                 >
                   Add First Promotion
                 </button>
@@ -385,14 +385,14 @@ export function PromotionsPage() {
                             <div className="flex items-center justify-center gap-2">
                               <button
                                 onClick={() => navigate(`/admin/promotions/edit/${promotion.id}`)}
-                                className="p-1.5 rounded-md text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+                                className="p-1.5 rounded text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
                                 title="Edit promotion"
                               >
                                 <Edit2 size={18} />
                               </button>
                               <button
                                 onClick={() => setDeleteModal({ isOpen: true, promotion })}
-                                className="p-1.5 rounded-md text-gray-400 hover:bg-red-500/20 hover:text-red-400 transition-colors"
+                                className="p-1.5 rounded text-gray-400 hover:bg-red-500/20 hover:text-red-400 transition-colors"
                                 title="Delete promotion"
                               >
                                 <Trash2 size={18} />

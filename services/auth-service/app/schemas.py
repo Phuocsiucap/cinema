@@ -1,72 +1,13 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional, List
 from enum import Enum
+from typing import List, Optional
+from pydantic import BaseModel, EmailStr
+
 
 class UserRole(str, Enum):
     CUSTOMER = "customer"
     ADMIN = "admin"
     SELLER = "seller"
 
-class AuthBase(BaseModel):
-    email: EmailStr
-
-class UserResponse(BaseModel):
-    id: str
-    email: EmailStr
-    full_name: str
-    role: UserRole
-    avatar_url: Optional[str] = None
-    is_verified: bool
-    is_active: bool
-
-    class Config:
-        from_attributes = True
-
-class AuthResponse(BaseModel):
-    access_token: str
-    token_type: str
-    user: UserResponse
-
-    class Config:
-        from_attributes = True
-
-class AuthLogin(AuthBase):
-    password: str
-
-class AuthRegister(BaseModel):
-    email: EmailStr
-    password: str
-    full_name: str
-    phone_number: Optional[str] = None
-
-    class Config:
-        from_attributes = True
-
-class AuthLogout(BaseModel):
-    token: str
-
-class TokenSchema(BaseModel):
-    token: str
-
-class GithubLoginSchema(BaseModel):
-    code: str
-
-class UserBase(BaseModel):
-    email: EmailStr
-    full_name: str
-    phone_number: Optional[str] = None
-
-class UserCreate(UserBase):
-    password: str
-    role: Optional[UserRole] = UserRole.CUSTOMER
-
-class UserUpdate(BaseModel):
-    full_name: Optional[str] = None
-    phone_number: Optional[str] = None
-    avatar_url: Optional[str] = None
-    role: Optional[UserRole] = None
-    is_active: Optional[bool] = None
-    is_verified: Optional[bool] = None
 
 class UserResponse(BaseModel):
     id: str
@@ -81,41 +22,48 @@ class UserResponse(BaseModel):
     class Config:
         from_attributes = True
 
+
+class AuthLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class AuthRegister(BaseModel):
+    email: EmailStr
+    password: str
+    full_name: str
+    phone_number: Optional[str] = None
+
+
+class AuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+
+class AuthLogout(BaseModel):
+    token: str
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    full_name: str
+    password: str
+    phone_number: Optional[str] = None
+    role: Optional[UserRole] = UserRole.CUSTOMER
+
+
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    phone_number: Optional[str] = None
+    avatar_url: Optional[str] = None
+    role: Optional[UserRole] = None
+    is_active: Optional[bool] = None
+    is_verified: Optional[bool] = None
+
+
 class PaginatedUsersResponse(BaseModel):
     users: List[UserResponse]
-    total: int
-    skip: int
-    limit: int
-
-
-class TypeBase(BaseModel):
-    name: str
-    description: Optional[str] = None
-    is_active: Optional[bool] = True
-
-
-class TypeCreate(TypeBase):
-    pass
-
-
-class TypeUpdate(BaseModel):
-    name: Optional[str] = None
-    description: Optional[str] = None
-    is_active: Optional[bool] = None
-
-
-class TypeResponse(BaseModel):
-    id: int
-    name: str
-    description: Optional[str] = None
-    is_active: bool
-
-    class Config:
-        from_attributes = True
-
-
-class PaginatedTypesResponse(BaseModel):
-    types: List[TypeResponse]
     total: int
     skip: int
     limit: int

@@ -1,62 +1,82 @@
-import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
-import { AuthProvider, AdsProvider } from './contexts';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './contexts';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { EmailVerification } from './components/EmailVerification';
-import { HomePage, MovieDetailPage, LoginPage, RegisterPage, AuthCallbackPage, ForgotPasswordPage, ResetPasswordPage, MovieBookingPage, SeatSelectionPage, PaymentPage, MyTicketsPage, AboutPage, PoliciesPage, ContactPage } from './pages';
-import { PromotionsPage } from './pages';
-import { AdminDashboardPage, AddMoviePage, MoviesPage as AdminMoviesPage, EditMoviePage, AddCinemaPage, CinemasPage as AdminCinemasPage, AddRoomsPage, EditCinemaPage, EditRoomPage, UsersPage, EditUserPage, ShowtimesPage, ManageTicketsPage, PromotionsPage as AdminPromotionsPage, AddPromotionPage, EditPromotionPage, RevenuePage } from './pages/admin';
-import { MoviesPage as PublicMoviesPage, CinemasPage as PublicCinemasPage } from './pages';
-import { MediaManagementPage } from './pages/admin/MediaManagementPage';
-import { useEffect } from 'react';
+import {
+  AboutPage,
+  CinemasPage as PublicCinemasPage,
+  ContactPage,
+  HomePage,
+  LoginPage,
+  MovieBookingPage,
+  MovieDetailPage,
+  MoviesPage as PublicMoviesPage,
+  MyTicketsPage,
+  PaymentPage,
+  PoliciesPage,
+  PromotionsPage,
+  RegisterPage,
+  SeatSelectionPage,
+} from './pages';
+import {
+  AddCinemaPage,
+  AddPromotionPage,
+  AddRoomsPage,
+  AdminDashboardPage,
+  CinemasPage as AdminCinemasPage,
+  EditCinemaPage,
+  EditPromotionPage,
+  EditRoomPage,
+  EditUserPage,
+  ManageTicketsPage,
+  MoviesPage as AdminMoviesPage,
+  PromotionsPage as AdminPromotionsPage,
+  RevenuePage,
+  ShowtimesPage,
+  UsersPage,
+} from './pages/admin';
 
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AdsProvider>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/movie/:id" element={<MovieDetailPage />} />
-            <Route path="/movies" element={<PublicMoviesPage />} />
-            <Route path="/cinemas" element={<PublicCinemasPage />} />
-            <Route path="/promotions" element={<PromotionsPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/policies" element={<PoliciesPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/auth/callback" element={<AuthCallbackPage />} />
-            <Route path="/verify-email" element={<ProtectedRoute requireVerification={false}><EmailVerification /></ProtectedRoute>} />
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/movie/:id" element={<MovieDetailPage />} />
+          <Route path="/movies" element={<PublicMoviesPage />} />
+          <Route path="/cinemas" element={<PublicCinemasPage />} />
+          <Route path="/promotions" element={<PromotionsPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/policies" element={<PoliciesPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
-            {/* Booking Routes - Require Login */}
-            <Route path="/booking/:id" element={<ProtectedRoute><MovieBookingPage /></ProtectedRoute>} />
-            <Route path="/booking/seats/:showtimeId" element={<ProtectedRoute><SeatSelectionPage /></ProtectedRoute>} />
-            <Route path="/booking/payment" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
-            <Route path="/my-tickets" element={<ProtectedRoute><MyTicketsPage /></ProtectedRoute>} />
+          {/* Customer Booking Routes */}
+          <Route path="/booking/:id" element={<ProtectedRoute><MovieBookingPage /></ProtectedRoute>} />
+          <Route path="/booking/seats/:showtimeId" element={<ProtectedRoute><SeatSelectionPage /></ProtectedRoute>} />
+          <Route path="/booking/payment" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
+          <Route path="/my-tickets" element={<ProtectedRoute><MyTicketsPage /></ProtectedRoute>} />
 
-            {/* Admin Routes - Require Admin Login (no email verification for admins) */}
-            <Route path="/admin" element={<ProtectedRoute adminOnly requireVerification={false}><AdminDashboardPage /></ProtectedRoute>} />
-            <Route path="/admin/movies" element={<ProtectedRoute adminOnly requireVerification={false}><AdminMoviesPage /></ProtectedRoute>} />
-            <Route path="/admin/movies/add" element={<ProtectedRoute adminOnly requireVerification={false}><AddMoviePage /></ProtectedRoute>} />
-            <Route path="/admin/movies/edit/:id" element={<ProtectedRoute adminOnly requireVerification={false}><EditMoviePage /></ProtectedRoute>} />
-            <Route path="/admin/cinemas" element={<ProtectedRoute adminOnly requireVerification={false}><AdminCinemasPage /></ProtectedRoute>} />
-            <Route path="/admin/cinemas/add" element={<ProtectedRoute adminOnly requireVerification={false}><AddCinemaPage /></ProtectedRoute>} />
-            <Route path="/admin/cinemas/:cinemaId/edit" element={<ProtectedRoute adminOnly requireVerification={false}><EditCinemaPage /></ProtectedRoute>} />
-            <Route path="/admin/cinemas/:cinemaId/rooms/add" element={<ProtectedRoute adminOnly requireVerification={false}><AddRoomsPage /></ProtectedRoute>} />
-            <Route path="/admin/cinemas/:cinemaId/rooms/:roomId/edit" element={<ProtectedRoute adminOnly requireVerification={false}><EditRoomPage /></ProtectedRoute>} />
-            <Route path="/admin/users" element={<ProtectedRoute adminOnly requireVerification={false}><UsersPage /></ProtectedRoute>} />
-            <Route path="/admin/users/edit/:id" element={<ProtectedRoute adminOnly requireVerification={false}><EditUserPage /></ProtectedRoute>} />
-            <Route path="/admin/showtimes" element={<ProtectedRoute adminOnly requireVerification={false}><ShowtimesPage /></ProtectedRoute>} />
-            <Route path="/admin/tickets" element={<ProtectedRoute adminOnly requireVerification={false}><ManageTicketsPage /></ProtectedRoute>} />
-            <Route path="/admin/promotions" element={<ProtectedRoute adminOnly requireVerification={false}><AdminPromotionsPage /></ProtectedRoute>} />
-            <Route path="/admin/promotions/add" element={<ProtectedRoute adminOnly requireVerification={false}><AddPromotionPage /></ProtectedRoute>} />
-            <Route path="/admin/promotions/edit/:id" element={<ProtectedRoute adminOnly requireVerification={false}><EditPromotionPage /></ProtectedRoute>} />
-            <Route path="/admin/media" element={<ProtectedRoute adminOnly requireVerification={false}><MediaManagementPage /></ProtectedRoute>} />
-            <Route path="/admin/revenue" element={<ProtectedRoute adminOnly requireVerification={false}><RevenuePage /></ProtectedRoute>} />
-          </Routes>
-        </AdsProvider>
+          {/* Admin Routes */}
+          <Route path="/admin" element={<ProtectedRoute adminOnly><AdminDashboardPage /></ProtectedRoute>} />
+          <Route path="/admin/movies" element={<ProtectedRoute adminOnly><AdminMoviesPage /></ProtectedRoute>} />
+          <Route path="/admin/cinemas" element={<ProtectedRoute adminOnly><AdminCinemasPage /></ProtectedRoute>} />
+          <Route path="/admin/cinemas/add" element={<ProtectedRoute adminOnly><AddCinemaPage /></ProtectedRoute>} />
+          <Route path="/admin/cinemas/:cinemaId/edit" element={<ProtectedRoute adminOnly><EditCinemaPage /></ProtectedRoute>} />
+          <Route path="/admin/cinemas/:cinemaId/rooms/add" element={<ProtectedRoute adminOnly><AddRoomsPage /></ProtectedRoute>} />
+          <Route path="/admin/cinemas/:cinemaId/rooms/:roomId/edit" element={<ProtectedRoute adminOnly><EditRoomPage /></ProtectedRoute>} />
+          <Route path="/admin/showtimes" element={<ProtectedRoute adminOnly><ShowtimesPage /></ProtectedRoute>} />
+          <Route path="/admin/tickets" element={<ProtectedRoute adminOnly><ManageTicketsPage /></ProtectedRoute>} />
+          <Route path="/admin/promotions" element={<ProtectedRoute adminOnly><AdminPromotionsPage /></ProtectedRoute>} />
+          <Route path="/admin/promotions/add" element={<ProtectedRoute adminOnly><AddPromotionPage /></ProtectedRoute>} />
+          <Route path="/admin/promotions/edit/:id" element={<ProtectedRoute adminOnly><EditPromotionPage /></ProtectedRoute>} />
+          <Route path="/admin/revenue" element={<ProtectedRoute adminOnly><RevenuePage /></ProtectedRoute>} />
+          <Route path="/admin/users" element={<ProtectedRoute adminOnly><UsersPage /></ProtectedRoute>} />
+          <Route path="/admin/users/edit/:id" element={<ProtectedRoute adminOnly><EditUserPage /></ProtectedRoute>} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   );

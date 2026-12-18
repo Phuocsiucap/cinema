@@ -22,10 +22,10 @@ export function NowShowingSection({ movies }: NowShowingSectionProps) {
                     Now Showing
                 </h2>
                 <div className="flex gap-2">
-                    <button className="size-10 rounded-full border border-border-dark flex items-center justify-center text-white hover:bg-primary hover:text-background-dark transition-all">
+                    <button className="size-10 rounded border border-border-dark flex items-center justify-center text-white hover:bg-primary hover:text-background-dark transition-all">
                         <span className="material-symbols-outlined">arrow_back</span>
                     </button>
-                    <button className="size-10 rounded-full border border-border-dark flex items-center justify-center text-white hover:bg-primary hover:text-background-dark transition-all">
+                    <button className="size-10 rounded border border-border-dark flex items-center justify-center text-white hover:bg-primary hover:text-background-dark transition-all">
                         <span className="material-symbols-outlined">arrow_forward</span>
                     </button>
                 </div>
@@ -37,7 +37,7 @@ export function NowShowingSection({ movies }: NowShowingSectionProps) {
                     <button
                         key={genre}
                         onClick={() => setSelectedGenre(genre)}
-                        className={`h-9 px-5 rounded-full text-sm font-bold transition-transform hover:scale-105 ${selectedGenre === genre
+                        className={`h-9 px-5 rounded text-sm font-bold transition-transform hover:scale-105 ${selectedGenre === genre
                                 ? 'bg-primary text-background-dark'
                                 : 'bg-surface-dark border border-border-dark text-white hover:border-primary'
                             }`}

@@ -17,7 +17,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles = `
-    w-full py-3 px-4 rounded-lg font-medium
+    w-full py-3 px-4 rounded font-medium
     flex items-center justify-center gap-2
     transition-all duration-200
     disabled:opacity-50 disabled:cursor-not-allowed

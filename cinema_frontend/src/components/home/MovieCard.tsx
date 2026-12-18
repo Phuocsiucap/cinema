@@ -27,7 +27,7 @@ export function MovieCard({ movie, variant = 'release' }: MovieCardProps) {
       className="group block shrink-0"
     >
       {/* Poster */}
-      <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-gray-800 mb-2">
+      <div className="relative aspect-[2/3] rounded overflow-hidden bg-gray-800 mb-2">
         <img
           src={movie.posterUrl}
           alt={movie.title}

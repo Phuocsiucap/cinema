@@ -1,8 +1,0 @@
-fastapi
-uvicorn[standard]
-python-dotenv
-sqlalchemy
-asyncpg
-pydantic
-passlib[bcrypt]
-pydantic[email]

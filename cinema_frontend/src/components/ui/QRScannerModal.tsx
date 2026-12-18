@@ -252,7 +252,7 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
       {/* Modal - Draggable */}
       <div
         ref={modalRef}
-        className="absolute bg-gray-900 rounded-2xl border border-gray-700 shadow-2xl w-[420px] pointer-events-auto"
+        className="absolute bg-gray-900 rounded border border-gray-700 shadow-2xl w-[420px] pointer-events-auto"
         style={{
           left: position.x,
           top: position.y,
@@ -264,7 +264,7 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
         {/* Header - Drag Handle */}
         <div className="drag-handle flex items-center justify-between p-4 border-b border-gray-700 cursor-grab active:cursor-grabbing">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-500/20 rounded-lg">
+            <div className="p-2 bg-red-500/20 rounded">
               <QrCode size={24} className="text-red-500" />
             </div>
             <div>
@@ -276,7 +276,7 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
             <Move size={18} className="text-gray-500" />
             <button
               onClick={handleClose}
-              className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-700 rounded transition-colors"
             >
               <X size={20} className="text-gray-400" />
             </button>
@@ -288,13 +288,13 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
           {/* QR Reader Container */}
           <div
             id="qr-reader"
-            className="w-full bg-black rounded-xl overflow-hidden"
+            className="w-full bg-black rounded overflow-hidden"
             style={{ minHeight: '300px' }}
           />
 
           {/* Error Message */}
           {error && (
-            <div className="mt-4 p-3 bg-red-500/20 border border-red-500/50 rounded-lg">
+            <div className="mt-4 p-3 bg-red-500/20 border border-red-500/50 rounded">
               <p className="text-red-400 text-sm text-center">{error}</p>
             </div>
           )}
@@ -303,7 +303,7 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
           {!isScanning && !scanResult && (
             <button
               onClick={startScanner}
-              className="w-full mt-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full mt-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded transition-colors flex items-center justify-center gap-2"
             >
               <Camera size={20} />
               Bắt đầu quét
@@ -313,7 +313,7 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
           {isScanning && (
             <button
               onClick={stopScanner}
-              className="w-full mt-4 py-3 bg-gray-700 hover:bg-gray-600 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full mt-4 py-3 bg-gray-700 hover:bg-gray-600 text-white font-semibold rounded transition-colors flex items-center justify-center gap-2"
             >
               <CameraOff size={20} />
               Dừng quét
@@ -322,7 +322,7 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
 
           {/* Processing State */}
           {isProcessing && (
-            <div className="mt-4 p-4 bg-yellow-500/20 border border-yellow-500/50 rounded-lg">
+            <div className="mt-4 p-4 bg-yellow-500/20 border border-yellow-500/50 rounded">
               <div className="flex items-center justify-center gap-3">
                 <Loader2 size={24} className="text-yellow-400 animate-spin" />
                 <span className="text-yellow-400 font-medium">Đang xác minh vé...</span>
@@ -332,7 +332,7 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
 
           {/* Scan Result */}
           {scanResult && (
-            <div className={`mt-4 p-4 rounded-lg border ${scanResult.success
+            <div className={`mt-4 p-4 rounded border ${scanResult.success
               ? 'bg-green-500/20 border-green-500/50'
               : 'bg-red-500/20 border-red-500/50'
               }`}>
@@ -358,14 +358,14 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
 
                   {/* Seat - Big Badge */}
                   <div className="flex justify-center py-2">
-                    <div className="bg-green-500/30 border border-green-500 rounded-lg px-6 py-3 text-center">
+                    <div className="bg-green-500/30 border border-green-500 rounded px-6 py-3 text-center">
                       <p className="text-xs text-green-300 uppercase tracking-wider mb-1">Ghế</p>
                       <span className="text-green-400 font-bold text-2xl">{scanResult.data.seat}</span>
                     </div>
                   </div>
 
                   {/* Info Grid */}
-                  <div className="grid grid-cols-2 gap-3 text-sm bg-white/5 rounded-lg p-3">
+                  <div className="grid grid-cols-2 gap-3 text-sm bg-white/5 rounded p-3">
                     <div>
                       <p className="text-gray-500 text-xs mb-0.5">Khách hàng</p>
                       <p className="text-white font-medium">{scanResult.data.customerName}</p>
@@ -386,7 +386,7 @@ export function QRScannerModal({ isOpen, onClose }: QRScannerModalProps) {
 
               <button
                 onClick={resetScanner}
-                className="w-full mt-4 py-2 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg transition-colors"
+                className="w-full mt-4 py-2 bg-white/10 hover:bg-white/20 text-white font-medium rounded transition-colors"
               >
                 Quét vé tiếp
               </button>

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { Movie as MovieType } from '../../types/movie';
 
 interface ComingSoonSectionProps {
@@ -20,19 +20,19 @@ export function ComingSoonSection({ movies }: ComingSoonSectionProps) {
                 <h2 className="text-white text-3xl font-bold tracking-tight border-l-4 border-white pl-4">
                     Coming Soon
                 </h2>
-                <a href="/movies?status=upcoming" className="text-primary text-sm font-bold hover:underline">
+                <Link to="/movies?status=upcoming" className="text-primary text-sm font-bold hover:underline">
                     View All
-                </a>
+                </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {movies.slice(0, 6).map((movie) => (
                     <div
                         key={movie.id}
-                        className="flex gap-4 p-4 rounded-2xl bg-surface-dark border border-border-dark hover:border-primary/50 transition-colors group cursor-pointer"
+                        className="flex gap-4 p-4 rounded bg-surface-dark border border-border-dark hover:border-primary/50 transition-colors group cursor-pointer"
                         onClick={() => navigate(`/movie/${movie.id}`)}
                     >
-                        <div className="w-24 shrink-0 rounded-xl overflow-hidden aspect-[2/3]">
+                        <div className="w-24 shrink-0 rounded overflow-hidden aspect-[2/3]">
                             <img
                                 alt={movie.title}
                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"

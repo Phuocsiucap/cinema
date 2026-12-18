@@ -47,7 +47,7 @@ export function SearchFilterBar() {
 
     return (
         <div className="w-full px-6 -mt-8 z-20 relative">
-            <div className="max-w-[1000px] mx-auto bg-surface-dark border border-border-dark rounded-2xl p-4 shadow-2xl flex flex-col md:flex-row gap-4 items-center">
+            <div className="max-w-[1000px] mx-auto bg-surface-dark border border-border-dark rounded p-4 shadow-2xl flex flex-col md:flex-row gap-4 items-center">
                 {/* Search Input */}
                 <div className="flex-1 w-full relative group">
                     <div className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-primary transition-colors">
@@ -56,7 +56,7 @@ export function SearchFilterBar() {
                     <input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full h-12 bg-background-dark rounded-xl pl-12 pr-12 text-white placeholder-text-muted border border-transparent focus:border-primary focus:ring-0 transition-all outline-none"
+                        className="w-full h-12 bg-background-dark rounded pl-12 pr-12 text-white placeholder-text-muted border border-transparent focus:border-primary focus:ring-0 transition-all outline-none"
                         placeholder="Search for movies, cinemas, or genres..."
                         type="text"
                     />
@@ -76,7 +76,7 @@ export function SearchFilterBar() {
 
                 {/* Date Picker Dummy */}
                 <div className="flex-1 w-full md:w-auto md:max-w-[200px] relative">
-                    <button className="w-full h-12 bg-background-dark rounded-xl px-4 flex items-center justify-between text-white border border-transparent hover:border-border-dark transition-all">
+                    <button className="w-full h-12 bg-background-dark rounded px-4 flex items-center justify-between text-white border border-transparent hover:border-border-dark transition-all">
                         <span className="text-sm font-medium">Today, {new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</span>
                         <span className="material-symbols-outlined text-text-muted">calendar_today</span>
                     </button>
@@ -84,7 +84,7 @@ export function SearchFilterBar() {
 
                 {/* Location Dummy */}
                 <div className="flex-1 w-full md:w-auto md:max-w-[200px] relative">
-                    <button className="w-full h-12 bg-background-dark rounded-xl px-4 flex items-center justify-between text-white border border-transparent hover:border-border-dark transition-all">
+                    <button className="w-full h-12 bg-background-dark rounded px-4 flex items-center justify-between text-white border border-transparent hover:border-border-dark transition-all">
                         <span className="text-sm font-medium">All Locations</span>
                         <span className="material-symbols-outlined text-text-muted">location_on</span>
                     </button>
@@ -94,7 +94,7 @@ export function SearchFilterBar() {
             {/* Search Results Dropdown */}
             {showResults && (
                 <div className="max-w-[1000px] mx-auto mt-2">
-                    <div className="bg-surface-dark border border-border-dark rounded-2xl shadow-2xl overflow-hidden">
+                    <div className="bg-surface-dark border border-border-dark rounded shadow-2xl overflow-hidden">
                         <div className="max-h-[400px] overflow-y-auto p-4">
                             {isSearching ? (
                                 <div className="flex items-center justify-center py-8">
@@ -108,14 +108,14 @@ export function SearchFilterBar() {
                                             onClick={() => handleMovieClick(movie.id)}
                                             className="group cursor-pointer"
                                         >
-                                            <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-background-dark">
+                                            <div className="relative aspect-[2/3] overflow-hidden rounded bg-background-dark">
                                                 <img
                                                     src={movie.poster_url || 'https://via.placeholder.com/300x450'}
                                                     alt={movie.title}
                                                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                                                 />
                                                 {movie.imdb_rating && (
-                                                    <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1">
+                                                    <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm px-2 py-1 rounded flex items-center gap-1">
                                                         <span className="material-symbols-outlined text-yellow-400 text-[12px]">star</span>
                                                         <span className="text-white text-xs font-bold">{movie.imdb_rating.toFixed(1)}</span>
                                                     </div>

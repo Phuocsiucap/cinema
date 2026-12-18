@@ -1,7 +1,5 @@
 export { AdminDashboardPage } from './AdminDashboardPage';
-export { AddMoviePage } from './AddMoviePage';
 export { MoviesPage } from './MoviesPage';
-export { EditMoviePage } from './EditMoviePage';
 export { AddCinemaPage } from './AddCinemaPage';
 export { AddRoomsPage } from './AddRoomsPage';
 export { CinemasPage } from './CinemasPage';

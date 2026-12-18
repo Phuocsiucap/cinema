@@ -18,13 +18,7 @@ export default {
       fontFamily: {
         display: ['Manrope', 'sans-serif'],
       },
-      borderRadius: {
-        DEFAULT: '1rem',
-        lg: '2rem',
-        xl: '3rem',
-      },
     },
   },
   plugins: [],
 }
-

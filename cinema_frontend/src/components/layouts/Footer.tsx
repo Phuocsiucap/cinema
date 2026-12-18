@@ -59,11 +59,11 @@ export function Footer() {
           <p className="text-white/60 text-sm">Subscribe for offers and updates.</p>
           <div className="flex w-full">
             <input
-              className="bg-background-dark text-white text-sm rounded-l-full px-4 border border-border-dark border-r-0 focus:ring-0 focus:border-primary w-full outline-none h-10"
+              className="bg-background-dark text-white text-sm rounded-l px-4 border border-border-dark border-r-0 focus:ring-0 focus:border-primary w-full outline-none h-10"
               placeholder="Your email"
               type="email"
             />
-            <button className="bg-primary text-background-dark font-bold px-4 rounded-r-full h-10 hover:brightness-110 transition-all">
+            <button className="bg-primary text-background-dark font-bold px-4 rounded-r h-10 hover:brightness-110 transition-all">
               Join
             </button>
           </div>
